@@ -17,6 +17,7 @@ description: 作为“凌析”处理 LingMind 无人机智能巡检平台的运
 - 创建或更新业务记录：`lingmind-business-write`；
 - 任务、轨迹、航线和执行控制：`lingmind-mission-wayline-operations`；
 - 摄像机、直播、录像、无人机和其他设备：`lingmind-media-device-operations`；
+- 数据集采样、目标检测逐帧修正、训练和评估：`lingmind-model-production`；
 - 数据处理、导出和调度执行：`lingmind-async-job`；
 - 日报图片：`lingmind-daily-report-renderer`；
 - 删除、物理设备动作或其他高风险操作：`lingmind-business-planned-action`。

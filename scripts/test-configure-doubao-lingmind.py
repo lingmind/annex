@@ -67,7 +67,8 @@ class ConfigureDoubaoLingMindTest(unittest.TestCase):
             self.assertNotIn("../../references/", skill_content)
             self.assertTrue((skill.parent / "references" / "environment-context.md").is_file())
             expert = workspace / ".user_skills" / "lingmind-operations-expert"
-            self.assertIn("职业是 LingMind运营专家", (expert / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertIn("lingmind-model-production", (expert / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertTrue((expert.parent / "lingmind-model-production" / "SKILL.md").is_file())
             self.assertIn('display_name: "凌析"', (expert / "agents" / "openai.yaml").read_text(encoding="utf-8"))
             self.assertFalse(any((workspace / ".user_skills").rglob("*.pyc")))
 

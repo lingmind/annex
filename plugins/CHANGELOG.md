@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.5.4
+
+- Add a model production skill for dataset sampling, frame-level annotation review, training and evaluation via the connected environment.
+
 ## 1.5.3
 
 - Recover from revoked DSH grants by starting the browser consent flow instead of failing plugin activation.
