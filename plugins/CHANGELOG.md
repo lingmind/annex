@@ -1,8 +1,12 @@
 # Plugin source changes
 
+## 1.5.6
+
+- Use LingMind unified authentication and role permissions for platform admission. Describe the same user’s one-time annotation session link and native CVAT object access.
+
 ## 1.5.5
 
-- Clarify the existing Phoenix login, Radix AI operations role and per-user CVAT Job access checks for model production.
+- Clarify the existing Phoenix login, AI operations role and per-user CVAT Job access checks for model production.
 
 ## 1.5.4
 
