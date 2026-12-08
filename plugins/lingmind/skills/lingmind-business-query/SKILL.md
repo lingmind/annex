@@ -46,3 +46,5 @@ This Skill is read-oriented. Route requested changes to `lingmind-business-write
 `lingmind-async-job`, and destructive or physical actions to `lingmind-business-confirmation`. Never turn a query
 into a mutation without a separate explicit request. Never accept or synthesize a token, credential, URL, path, or
 generic downstream request.
+
+Read each tool's outputSchema before interpreting structuredContent. For an object response, use the native fields directly. When the schema declares the value envelope, use structuredContent.value, preserving arrays, scalars and null. For images and downloads, use the MCP content and its media type. On a tool error, record details.httpStatus and details.ownerCode when supplied. A business denial applies to this account and resource. Do not treat it as a request to log in again.
