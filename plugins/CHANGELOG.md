@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.5.7
+
+- Describe plan-bound user approval of named annotation jobs, readback of native job states, and verification of the sealed training dataset.
+
 ## 1.5.6
 
 - Use LingMind unified authentication and role permissions for platform admission. Describe the same user’s one-time annotation session link and native CVAT object access.
