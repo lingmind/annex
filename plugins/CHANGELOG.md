@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.5.9
+
+- Guide assignment of annotation Jobs through the CVAT capability and verify the native assignee before frame review.
+
 ## 1.5.8
 
 - Use the current plugin identity for annotation access and the standard chat-confirmed action plan for Job acceptance.
