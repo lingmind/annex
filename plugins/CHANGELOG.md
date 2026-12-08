@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.5.8
+
+- Use the current plugin identity for annotation access and the standard chat-confirmed action plan for Job acceptance.
+
 ## 1.5.7
 
 - Describe plan-bound user approval of named annotation jobs, readback of native job states, and verification of the sealed training dataset.
