@@ -1,6 +1,6 @@
 ---
 name: lingmind-async-job
-description: Submit and follow LingMind data-processing, export, schedule-execution, and other asynchronous business jobs without confusing delivery with completion.
+description: Submit a published processing or reconstruction task, track its persisted run, and verify its terminal result.
 ---
 
 # LingMind asynchronous job
