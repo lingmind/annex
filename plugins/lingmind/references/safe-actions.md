@@ -11,4 +11,4 @@
 
 ## Confirmed actions
 
-For Agent-callable changes, present the current objects, intended change and impact in chat. Obtain confirmation for that exact scope. Re-read mutable state and supply native revision checks where supported. Submit the owner's normal operation as the current user and verify the resulting business state. For interrupted delivery, read the target before retrying. For console-confirmed field operations, the operator acts in the console and the Agent reads the native receipt for the same account, device and operation.
+For Agent-callable changes, present the current objects, intended change and impact in chat. Obtain confirmation for that exact scope. Re-read mutable state and supply native revision checks where supported. Submit the owner's normal operation as the current user and verify the resulting business state. For interrupted delivery, read the target before retrying. For console-confirmed field operations, the operator acts in the console and the Agent checks the existing operation log and the device state.

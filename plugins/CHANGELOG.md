@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.6.1
+
+- 设备操作通过现有操作日志和设备状态回读。
+
 ## 1.6.0
 
 - Discover owner-published business tools directly through Phoenix. Job review uses the normal CVAT operation and a chat confirmation for the named Jobs.
