@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 1.5.5
+
+- Clarify the existing Phoenix login, Radix AI operations role and per-user CVAT Job access checks for model production.
+
 ## 1.5.4
 
 - Add a model production skill for dataset sampling, frame-level annotation review, training and evaluation via the connected environment.
