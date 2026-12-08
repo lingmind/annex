@@ -13,8 +13,8 @@ DSH 用户可直接阅读 [快速安装 LingMind 与 LingMind Operator](../../do
 插件负责：
 
 - 环境和项目选择、消歧与当前上下文展示；
-- 在登录用户的项目和权限范围内查询用户、角色与有效权限目录；
-- 根据运行时 `tools/list` 选择能力；
+- 在本人权限范围内定位项目、设备、任务、告警和模型数据集；
+- 根据 Connect 在 `tools/list` 中公布的任务目标、输入和输出选择工具；
 - 将只读、普通写、异步任务和高风险确认组织成清晰工作流；
 - 解释稳定业务概念并向用户展示风险和结果。
 
@@ -35,7 +35,7 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 
 - `lingmind-environment-context`：选择、核验和切换业务环境。
 - `lingmind-project-context`：选择和核验当前项目。
-- `lingmind-business-query`：执行有界业务查询，包括已授权的用户、角色和权限目录查询。
+- `lingmind-business-query`：按任务和授权范围查询业务记录。
 - `lingmind-business-write`：执行普通写操作和安全重试。
 - `lingmind-model-production`：在 AI 平台推进模型任务，逐张核对和修正检测框，交付训练与评估结果。
 - `lingmind-async-job`：提交并跟踪异步任务。

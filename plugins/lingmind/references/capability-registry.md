@@ -1,5 +1,7 @@
-# Discover business operations
+# Discover business tasks
 
-Verify the environment with the selected plugin account. Use the host's discovery for that connection (MCP `tools/list`). Follow `nextCursor` until the required operation is found or the catalog ends. Invoke the discovered tool directly (`tools/call`). Each published business tool identifies an owner and an operation on its user-facing API. Use the exact returned tool name and schema. The owner verifies project, object and operation permissions for every call.
+Verify the selected plugin connection and its environment. The registered Connect serves the release's task tools through MCP discovery. Read all returned pages needed for the request. The catalog describes what the release can do. The selected account and environment determine where the call runs, which tasks are available there and which records the owner authorizes.
 
-Choose the operation by its description. Supply only its declared path parameters, query parameters, headers and body. The connection owns the destination and authentication. Respect pagination, concurrency and any declared idempotency behavior. If discovery is incomplete, report the missing operation and affected workflow.
+Choose a tool by the outcome the user requested and inspect its input and output schemas. A task can return several related facts together, such as a record's identity and its current state. Use those facts before issuing another read. Use a write tool for an explicitly requested change, then verify the owner's persisted result with a read. Respect the declared scope, pagination, concurrency and idempotency behavior.
+
+Invoke the discovered name directly with the declared arguments. If the host lacks a task tool, record the missing capability and affected workflow. If a selected environment declines a published tool, retain that environment and report its response. A permission denial or an empty result is a separate outcome.

@@ -1,6 +1,6 @@
 {
   "name": "lingmind-annex",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "LingMind Agent installer and DeepSeek Harness bundle",
   "type": "module",
   "main": "scripts/dsh-plugin.mjs",

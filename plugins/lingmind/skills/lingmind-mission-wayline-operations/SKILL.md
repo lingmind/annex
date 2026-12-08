@@ -1,6 +1,6 @@
 ---
 name: lingmind-mission-wayline-operations
-description: Query and operate LingMind missions, trajectories, replay, wayline generation and editing, in-flight delivery, execution, resume, and stop workflows.
+description: Find inspection missions, inspect recorded flight replay, and generate or simulate project waylines through published LingMind tasks.
 ---
 
 # LingMind mission and wayline operations
@@ -12,13 +12,9 @@ then select the exact mission, wayline, gateway, and device records with read to
 
 ## Workflow
 
-1. Read mission or wayline detail, current version, related device and gateway, and current runtime state.
-2. For generation, regeneration, merge, remerge, simulation, or waypoint update, use only the closed typed geometry,
-   relation IDs, and values declared by the explicit tool. Preserve the returned wayline identity and version.
-3. For replay and trajectory questions, use mission replay and trajectory tools; do not reconstruct tracks from
-   unrelated telemetry.
-4. Follow the owner’s execution boundary. For a console-confirmed field action, identify the device and action for the operator, then check the existing operation log and the device state. Preserve the existing immediate manual stop path.
-5. For Agent-callable operations, use the declared inputs and confirm the resulting mission state. Report an uncertain field outcome as unknown.
+1. For a past flight, find the mission in the requested project and time range. Use its ID to retrieve the replay and report the recorded time span and available evidence.
+2. For a planned flight, use the wayline generation task with the declared geometry and mission constraints. Preserve the returned wayline identity and any validation messages. For simulation, use the saved wayline and report the simulation result.
+3. Check the discovered catalog before offering an edit or field action. If the action is absent, identify the missing task. For an available field action, follow the owner's prerequisites and the host's approval for the specific target, then read back the recorded state.
 
 ## Wayline flight-height semantics
 

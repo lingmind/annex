@@ -18,8 +18,8 @@
         "category": "Business & Operations",
         "composerIcon": "./assets/lingmind-logo-256.png",
         "defaultPrompt": [
-          "Summarize the active incidents in my LingMind project",
-          "List the users and roles I am authorized to view in my LingMind project",
+          "List active alerts in my LingMind project",
+          "Find an inspection mission and inspect its replay",
           "Generate a wayline and review its mission settings"
         ],
         "developerName": "LingMind",
@@ -42,5 +42,5 @@
   "license": "MIT",
   "name": "lingmind",
   "repository": "https://github.com/lingmind/annex",
-  "version": "1.6.1"
+  "version": "1.7.0"
 }
