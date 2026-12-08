@@ -95,6 +95,9 @@ def validate_repository_hygiene() -> None:
                 fail(f"direct cluster-access instruction is not allowed: {relative}")
             if any(phrase in text for phrase in STALE_PHRASES):
                 fail(f"stale capability wording remains: {relative}")
+            if path.is_relative_to(ROOT / "plugins/lingmind") and path.suffix in {".md", ".json"}:
+                if re.search(r"\b(?:context_get|action_plan|action_execute)\b", text):
+                    fail(f"business plugin references a retired facade tool: {relative}")
             if path.suffix == ".json":
                 inspect_json_secrets(load_json(path), path)
 

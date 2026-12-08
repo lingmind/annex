@@ -1,5 +1,34 @@
 # Plugin source changes
 
+## 1.6.0
+
+- Discover owner-published business tools directly through Phoenix. Job review uses the normal CVAT operation and a chat confirmation for the named Jobs.
+
+
+## 1.5.9
+
+- Guide assignment of annotation Jobs through the CVAT capability and verify the native assignee before frame review.
+
+## 1.5.8
+
+- Use the current plugin identity for annotation access and the standard chat-confirmed action plan for Job acceptance.
+
+## 1.5.7
+
+- Describe plan-bound user approval of named annotation jobs, readback of native job states, and verification of the sealed training dataset.
+
+## 1.5.6
+
+- Use LingMind unified authentication and role permissions for platform admission. Describe the same user’s one-time annotation session link and native CVAT object access.
+
+## 1.5.5
+
+- Clarify the existing Phoenix login, AI operations role and per-user CVAT Job access checks for model production.
+
+## 1.5.4
+
+- Add a model production skill for dataset sampling, frame-level annotation review, training and evaluation via the connected environment.
+
 ## 1.5.3
 
 - Recover from revoked DSH grants by starting the browser consent flow instead of failing plugin activation.

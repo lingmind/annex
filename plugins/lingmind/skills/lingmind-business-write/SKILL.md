@@ -21,4 +21,4 @@ before a mutation. Use only the explicit domain tool published by the connected 
 
 If delivery is interrupted, use the owner-declared status or idempotency behavior before deciding whether to retry.
 Route asynchronous work to `lingmind-async-job`; route any operation that declares confirmation to
-`lingmind-business-planned-action`.
+`lingmind-business-confirmation`.

@@ -30,7 +30,7 @@ def main():
     if args.agent == "codex":
         print("Open Plugins in Codex or ChatGPT and install LingMind. Install LingMind Operator separately for operations.")
         print("Use the existing App entry, choose Connect/Add account, enter your environment code, and complete browser authorization.")
-        print("Start a fresh chat and verify context_get.")
+        print("Start a fresh chat, verify the connected environment and try an authorized read.")
         return 0
     if args.agent == "dsh":
         if args.environment_code or args.default_environment:

@@ -130,7 +130,7 @@ LingMind 组件的 `connections` 是本机账户名称列表，默认 `["lingmin
 具体路径和可复制示例见[快速安装指南：多环境连接](dsh-quick-start.md#多环境连接按需配置)。
 
 默认账户保留 `lingmind` 工具命名空间；其他账户使用 `lingmind-<账户名>`。
-每次选择连接后先调用 `connection_profile_get` 和 `context_get`，以返回的实际环境代码为准。
+每次选择连接后先核验所选账号的认证环境，再从该连接发现业务工具。
 环境参数与授权不匹配时必须拒绝，不能复用另一个账户的凭据或回退到默认连接。
 Operator 是独立的全局运维授权，仍通过显式 `environmentId` 选择环境。
 

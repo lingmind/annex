@@ -14,7 +14,7 @@ has no `projects_list` or `project_context_set` tool.
 - Otherwise, use an explicitly requested accessible project. If no project is specified, use the logged-in user's
   default project; multiple accessible projects alone are not a reason to ask the user to choose.
 - When a read request explicitly says all, every, or each accessible project, use the complete accessible project
-  set returned by `context_get.projects`.
+  set returned by the owner’s project read. Follow pagination.
 - Follow the runtime input schema. If it requires a project for an ID lookup or cannot resolve the user default,
   report that concrete contract gap rather than inventing a project or silently searching every project.
 
