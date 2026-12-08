@@ -19,7 +19,7 @@ A username match across issuers does not establish shared identity or permission
 The public Connect endpoint is `https://connect.lingmind.cn/mcp`. Each host account connection binds one independent environment grant.
 The service resolves the selected code, verifies its resource and issuer, and uses browser-bound OAuth with PKCE.
 An optional business-tool environment code must match the selected connection; it cannot retarget its credentials.
-Upstream project authorization, schema validation and destructive-action plans remain enforced by the selected environment.
+Upstream project authorization, schema validation and object permissions remain enforced by the selected environment.
 
 ## Verification requirements
 

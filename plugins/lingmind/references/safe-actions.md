@@ -11,13 +11,4 @@
 
 ## Confirmed actions
 
-- Use the declared prepare capability and present its safe summary, target, impact, preconditions and expiry.
-- A prepared plan is not user consent. Obtain explicit confirmation before execute.
-- Use the matching execute capability once with the returned plan material and the same business arguments.
-- Never display, log or reuse confirmation material across actions, users, projects or environments.
-- If execution is interrupted, query the generic plan or owner status capability instead of creating a replacement.
-- Verify the outcome using the runtime capability named by the owner contract; successful dispatch alone may not prove
-  physical or asynchronous completion.
-
-The Plugin does not encode which business actions require confirmation. Risk annotations and lifecycle metadata from
-the current MCP connection decide the workflow.
+Present the current objects, intended change and impact in chat. Obtain confirmation for that exact scope. Re-read mutable state and supply native revision checks where supported. Submit the owner's normal operation as the current user and verify the resulting business state. For interrupted delivery, read the target before retrying.

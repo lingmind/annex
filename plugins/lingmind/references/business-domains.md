@@ -13,5 +13,5 @@ MCP connection; do not translate a concept into a field path or service route.
 - Processing, schedules and asynchronous jobs.
 - Reports, network quality and sharing.
 
-The same concept may expose read, write, asynchronous or prepare/execute capabilities. Use the metadata declared by
+The same concept may expose read, write or asynchronous operations. Use the metadata declared by
 each runtime tool rather than guessing its action from the tool name.

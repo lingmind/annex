@@ -13,7 +13,7 @@ ownership and the logged-in user's access permissions.
 2. **Explicit project without a target data ID:** resolve the exact project ID, code, or name against the verified
    connection's `context_get.projects`, and pass the selector accepted by the capability.
 3. **Explicit all-project read:** use the complete accessible project set for bounded aggregation. Do not use this
-   mode for writes, physical actions, destructive actions, or prepared plans.
+   mode for writes, physical actions, or destructive actions.
 4. **No project specified:** use the current user's default project. When the authenticated context exposes the
    default, validate it against accessible projects and use it. When the backend resolves the default from the
    authenticated user on an omitted selector, omit the selector. Do not substitute the first project, a remembered

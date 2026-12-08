@@ -22,7 +22,7 @@ email, browser profile, plugin package, or another user's earlier session.
 5. Accept the connection only when its returned `code` exactly matches the selected environment code and its
    `resourceUrl` is the authenticated MCP resource for that connection.
 6. Keep every call for the request on that same connection. An environment change starts selection and verification
-   again and clears project IDs, plan IDs, idempotency keys, and assumptions from the previous environment.
+   again and clears project IDs, idempotency keys, and assumptions from the previous environment.
 
 ## Boundaries
 
@@ -35,6 +35,6 @@ email, browser profile, plugin package, or another user's earlier session.
   environment connection is unavailable. Report `environment_not_connected` and the available configured codes.
 - Do not accept an environment URL, token, credential, issuer, or audience as a business tool argument.
 - Each environment completes OAuth independently. First use may require login, but later switches reuse that
-  connection's cached or refreshed token; tokens and plans never cross connections.
+  connection's cached or refreshed token; authorizations stay bound to their connection.
 - Hosts that support MCP 2026 discovery should enable it for the full runtime catalog. A legacy Host may apply an
   explicit tool allowlist, but the plugin must not copy business schemas or invent fallback tools.

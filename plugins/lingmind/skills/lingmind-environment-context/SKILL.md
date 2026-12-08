@@ -26,9 +26,7 @@ Read [environment context](../../references/environment-context.md) before any p
    sole connected environment; with multiple connections, request a code before any business call. With none,
    report `environment_not_connected`. If the authoritative user inventory is unavailable, report
    `environment_connections_unavailable`; never infer a default from packaged examples, alphabetical or tool-list order.
-3. Call the selected connection's `context_get` before any other LingMind business tool. Treat its `projects` array and
-   `capabilityCatalog.revision` as the authoritative project set and catalog revision for the request; the public
-   facade has no separate `projects_list` tool.
+3. Call the selected connection's `context_get` before any other LingMind business tool. Use its authenticated project information for project selection.
 4. Require the returned environment `code` and `resourceUrl` to match the selected user connection. The sole
    connected environment may have any code, including `sandbox`; beta has no special default status. State the
    verified code before reporting business results.
@@ -36,7 +34,7 @@ Read [environment context](../../references/environment-context.md) before any p
    On the dynamic cloud App, include top-level `envCode` on business tool calls for the selected environment;
    a mismatched code must fail. This argument checks the connection, not a request to reuse its token elsewhere.
 6. When the user switches environments, select and verify the new connection before any business call, then discard
-   every project ID, plan ID, idempotency key, and unresolved operation from the previous environment.
+   every project ID, idempotency key, and unresolved operation from the previous environment.
 
 If the target connection is absent or inactive, its identity response is missing, or the code mismatches, stop with
 `environment_not_connected` or `environment_identity_mismatch`. Never fall back to a local Skill, shell, CLI, direct

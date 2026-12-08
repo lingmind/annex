@@ -39,7 +39,7 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 - `lingmind-business-write`：执行普通写操作和安全重试。
 - `lingmind-model-production`：在 AI 平台推进模型任务，逐张核对和修正检测框，交付训练与评估结果。
 - `lingmind-async-job`：提交并跟踪异步任务。
-- `lingmind-business-planned-action`：完成 prepare、用户确认、execute 和结果核验。
+- `lingmind-business-confirmation`：完成 prepare、用户确认、execute 和结果核验。
 - `lingmind-mission-wayline-operations`：理解任务与航线概念并编排运行时能力。
 - `lingmind-media-device-operations`：理解媒体与设备概念并编排运行时能力。
 - `lingmind-daily-report-renderer`：查询已授权业务事实并生成无人机或摄像头日报图片。

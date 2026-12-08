@@ -1,5 +1,10 @@
 # Plugin source changes
 
+## 1.6.0
+
+- Discover owner-published business tools directly through Phoenix. Job review uses the normal CVAT operation and a chat confirmation for the named Jobs.
+
+
 ## 1.5.9
 
 - Guide assignment of annotation Jobs through the CVAT capability and verify the native assignee before frame review.

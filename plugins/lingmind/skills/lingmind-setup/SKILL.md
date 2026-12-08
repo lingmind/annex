@@ -37,6 +37,6 @@ passwords, tokens or callback codes in chat. Reload or start a fresh chat as req
 real authorized request. If the connection is absent, expired or unavailable, stop and report the host setup
 step. Do not perform business work through shell, REST, copied credentials or a different environment.
 
-Switch by selecting and verifying the target connection, then discard prior project IDs, plan IDs and
+Switch by selecting and verifying the target connection, then discard prior project IDs and
 idempotency keys. `envCode` checks the selected connection where its published schema provides the field;
 it does not retarget credentials. Disconnect through the host's supported connection lifecycle.

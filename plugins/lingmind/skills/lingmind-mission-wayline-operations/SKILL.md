@@ -17,10 +17,8 @@ then select the exact mission, wayline, gateway, and device records with read to
    relation IDs, and values declared by the explicit tool. Preserve the returned wayline identity and version.
 3. For replay and trajectory questions, use mission replay and trajectory tools; do not reconstruct tracks from
    unrelated telemetry.
-4. For mission start, resume, stop, in-flight control, or in-flight delivery, create the matching one-time plan,
-   present its impact, obtain exact confirmation, and execute once.
-5. Reconcile the plan and durable operation, then verify mission, flight, in-flight, and device state until the outcome
-   is terminal or explicitly unknown.
+4. For mission start, resume, stop or in-flight changes, present the target and impact and obtain confirmation for the exact operation.
+5. Submit the owner operation and verify mission, flight and device state until the outcome is terminal or explicitly unknown.
 
 ## Wayline flight-height semantics
 
@@ -29,5 +27,4 @@ description, aliases and output schema to locate and explain them; never encode 
 order or unit in this Skill. If the active capability does not expose the requested concept, report the contract gap
 instead of inspecting unrelated fields.
 
-Never submit a token, credential, URL, filesystem path, manifest, environment variable, or command. Do not create a
-replacement plan while the original prepare or execute outcome remains unknown.
+Never submit a token, credential, URL, filesystem path, manifest, environment variable, or command.
