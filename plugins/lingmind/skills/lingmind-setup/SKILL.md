@@ -19,7 +19,7 @@ never assume beta or sandbox. Use the installed host adapter's connection flow:
   and add a distinct local account name for every independent environment grant. Enabling or reloading
   the component prepares its OAuth runtime and opens browser consent for accounts without a grant.
   Credentials stay in the OS keychain. The default account uses `lingmind`; named accounts use
-  `lingmind-<account>` MCP namespaces. Verify each with `connection_profile_get` and `context_get`;
+  `lingmind-<account>` MCP namespaces. Verify each with its authenticated connection profile;
   an account label is not proof of its environment. To reauthorize or revoke one account, use the
   documented LingMind GitHub CLI with `--agent dsh --product lingmind --connection <account>` and
   `--login` or `--logout`, then reload the component. Never replace another account's grant.
@@ -27,8 +27,7 @@ never assume beta or sandbox. Use the installed host adapter's connection flow:
   mechanism from generic MCP support or invent a connection URL.
 
 Inspect only the current user's host connections. Configured server names are candidates, not proof of access.
-For Connect use `connection_profile_get`, then `context_get`; for direct Phoenix use `context_get`.
-Require the exact environment code and resource URL before project selection or business work.
+Apply the [environment selection rules](../../references/environment-context.md), then verify a read on that account.
 Use the sole verified connection when no code was supplied; with multiple connections ask for the code.
 Never infer permission from packaged examples, a prior chat, matching usernames or a different environment.
 

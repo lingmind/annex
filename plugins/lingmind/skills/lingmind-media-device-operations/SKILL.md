@@ -15,7 +15,7 @@ stream, capability, runtime state, and current version on that same connection b
 2. Select the narrowest capability for the requested device or media concept and send only declared inputs.
 3. Read prerequisites and live capability state when required by the selected operation.
 4. Use the native operation and follow any returned business job to completion.
-5. For a confirmed action, present the exact target and impact, execute once, and verify the matching owner state.
+5. For a console-confirmed field action, the operator acts in the existing console. Read the native receipt using its confirmation ID on the same account, project and device. Report a simulated result, command acceptance, device acknowledgement and physical observation according to the evidence available. End the Agent workflow at readback.
 
 Never submit a token, credential, connection URL, local or remote path, manifest, environment variable, shell command,
 or arbitrary transport payload. The server resolves routing and managed credentials. Treat returned locations

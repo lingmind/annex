@@ -17,24 +17,6 @@ email, browser profile, plugin package, or another user's earlier session.
    ambiguous names require the user to give a code. A missing or unauthorized code returns `environment_not_connected`.
 3. With no selector, use the sole connected environment automatically. With multiple connections, ask for a code;
    with none, report that an environment must be connected. Never use a build profile to choose among users' environments.
-4. Call `context_get` on the selected connection before any business tool. Use its `projects` array as the accessible
-   project set; the public facade has no separate `projects_list` tool.
-5. Accept the connection only when its returned `code` exactly matches the selected environment code and its
-   `resourceUrl` is the authenticated MCP resource for that connection.
-6. Keep every call for the request on that same connection. An environment change starts selection and verification
-   again and clears project IDs, idempotency keys, and assumptions from the previous environment.
-
-## Boundaries
-
-- A project name, project code, resource name, hostname guess, previous task, or local environment file is never an
-  environment identity.
-- Never use a connection whose `context_get` result is missing or mismatched.
-- Never route a call by an unverified tool-name match. Select the exact server namespace from the configured connection
-  map, verify it with `context_get`, and keep the request on that connection.
-- Never switch to a local LingMind Skill, shell, CLI, direct REST request, or another MCP server when the requested
-  environment connection is unavailable. Report `environment_not_connected` and the available configured codes.
-- Do not accept an environment URL, token, credential, issuer, or audience as a business tool argument.
-- Each environment completes OAuth independently. First use may require login, but later switches reuse that
-  connection's cached or refreshed token; authorizations stay bound to their connection.
-- Hosts that support MCP 2026 discovery should enable it for the full runtime catalog. A legacy Host may apply an
-  explicit tool allowlist, but the plugin must not copy business schemas or invent fallback tools.
+4. For Connect, read the authenticated connection profile and match the exact environment code to the requested account. For direct Phoenix, verify the host's authenticated MCP resource binding to the selected environment. If that binding cannot be verified, report the missing evidence.
+5. Discover the current tools on that connection, following returned catalog cursors. Send the selected code when the host schema declares an environment selector. Switching environment or account requires fresh discovery and project resolution.
+6. If the connection reports an environment identity mismatch or cannot validate its upstream environment, stop and report the connection error. Never substitute an account with the same display name, a local credential or a direct API.

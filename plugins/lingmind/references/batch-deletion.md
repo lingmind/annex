@@ -4,7 +4,7 @@ Use the verified environment's current capability search and contract. This work
 batch deletion; its runtime schema, permissions and lifecycle remain authoritative.
 
 1. Establish the project scope. For an explicit environment-wide request, enumerate the accessible projects from
-   `context_get` and report any scope you cannot inspect. A project default never means the entire environment.
+   the owner’s project read on this connection and report any scope you cannot inspect. A project default never means the entire environment.
 2. Select the requested incident `type` from the current schema. Category is a business argument, not a fixed
    `ai_incident` assumption. If the user explicitly requests every category, inventory each declared type separately.
    Preserve each record's category and `updatedAt` alongside `documentId`.

@@ -6,8 +6,8 @@ Codex / ChatGPT 通过已注册的 LingMind App 安装，其他 Agent 使用同�
 
 DSH 用户可直接阅读 [快速安装 LingMind 与 LingMind Operator](../../docs/dsh-quick-start.md)：在“插件 → 添加插件”中粘贴 `github:lingmind/annex#v1.5.3`，完成业务环境的浏览器授权，再用只读请求验证连接。该安装包同时包含 Operator；只使用业务功能时可关闭其组件。
 
-插件不预置业务环境。每个连接只绑定一个环境并完成独立授权；调用前核验准确环境编码与 `context_get`。
-不同环境的 token、issuer、audience、项目和确认计划不能混用。只有一个已授权连接时可自动选择，
+插件不预置业务环境。每个连接只绑定一个环境并完成独立授权；调用前核验当前账号绑定的环境编码。
+不同环境的 token、issuer、audience、项目和操作回执不能混用。只有一个已授权连接时可自动选择，
 存在多个连接时必须明确环境。
 
 插件负责：
@@ -19,7 +19,7 @@ DSH 用户可直接阅读 [快速安装 LingMind 与 LingMind Operator](../../do
 - 解释稳定业务概念并向用户展示风险和结果。
 
 插件不维护工具总表、业务 schema、字段路径、权限映射、服务 URL、发布状态或 fallback。Radix、Crux、
-Onyx、Vertex 等业务所有者发布工具及公开 DTO；Phoenix 负责认证、项目准入和通用治理。任何能力缺失时，
+Onyx、Vertex 等业务所有者发布工具及公开 DTO；Phoenix 负责认证和网关转发，各组件校验项目、对象和操作权限。任何能力缺失时，
 插件必须明确报告，不能改用 shell、CLI、直接 REST 或猜测的工具。
 
 所有查询继承插件当前登录用户的 token、可访问项目和实时 Access Policy。Phoenix 使用的服务账号只负责
@@ -39,7 +39,7 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 - `lingmind-business-write`：执行普通写操作和安全重试。
 - `lingmind-model-production`：在 AI 平台推进模型任务，逐张核对和修正检测框，交付训练与评估结果。
 - `lingmind-async-job`：提交并跟踪异步任务。
-- `lingmind-business-confirmation`：完成 prepare、用户确认、execute 和结果核验。
+- `lingmind-business-confirmation`：核实目标及影响，按正式业务流程确认并回读结果。
 - `lingmind-mission-wayline-operations`：理解任务与航线概念并编排运行时能力。
 - `lingmind-media-device-operations`：理解媒体与设备概念并编排运行时能力。
 - `lingmind-daily-report-renderer`：查询已授权业务事实并生成无人机或摄像头日报图片。

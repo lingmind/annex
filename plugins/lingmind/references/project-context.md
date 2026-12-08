@@ -11,7 +11,7 @@ ownership and the logged-in user's access permissions.
    verify it against returned ownership when available without adding a project filter to the ID lookup.
    A relation ID used as input to a new record does not identify that new record's project.
 2. **Explicit project without a target data ID:** resolve the exact project ID, code, or name against the verified
-   connection's `context_get.projects`, and pass the selector accepted by the capability.
+   owner-published project read for this account, and pass the selector accepted by the capability.
 3. **Explicit all-project read:** use the complete accessible project set for bounded aggregation. Do not use this
    mode for writes, physical actions, or destructive actions.
 4. **No project specified:** use the current user's default project. When the authenticated context exposes the

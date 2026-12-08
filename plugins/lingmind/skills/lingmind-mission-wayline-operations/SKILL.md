@@ -17,8 +17,8 @@ then select the exact mission, wayline, gateway, and device records with read to
    relation IDs, and values declared by the explicit tool. Preserve the returned wayline identity and version.
 3. For replay and trajectory questions, use mission replay and trajectory tools; do not reconstruct tracks from
    unrelated telemetry.
-4. For mission start, resume, stop or in-flight changes, present the target and impact and obtain confirmation for the exact operation.
-5. Submit the owner operation and verify mission, flight and device state until the outcome is terminal or explicitly unknown.
+4. Follow the owner’s execution boundary. For a console-confirmed field action, identify the device and action for the operator, then read its native receipt on the same account. Preserve the existing immediate manual stop path.
+5. For Agent-callable operations, use the declared inputs and confirm the resulting mission state. Report an uncertain field outcome as unknown.
 
 ## Wayline flight-height semantics
 

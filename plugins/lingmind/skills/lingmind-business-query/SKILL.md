@@ -14,7 +14,7 @@ When an ordinary request exposes a discovery or contract gap, use
 
 ## Workflow
 
-1. Call `context_get` through `lingmind-environment-context`, then apply `lingmind-project-context`: query a supplied
+1. Verify the authenticated connection through `lingmind-environment-context`, then apply `lingmind-project-context`: query a supplied
    target data ID without project filtering; otherwise use the explicit project, the user default, or an explicitly
    requested all-project read set. Do not ask for a project merely because several are accessible.
 2. Discover the owner's query tool on the selected connection and read its input schema.
@@ -30,16 +30,15 @@ When an ordinary request exposes a discovery or contract gap, use
 
 ## Users, projects, roles, and permissions
 
-- Read project information only from the verified `context_get.projects` result. It already contains the projects
-  accessible to the current login, so do not discover or call a separate project-list capability.
+- Discover the owner's project read when project resolution is required. Follow its declared pagination and retain the current account and environment.
 - Use the owner's published user, role or permission query. Apply the selected project and report the account's actual scope.
-- Treat an empty result, a missing capability, or `permission_denied` as the current login's effective access. Never
+- Report an empty page, a missing tool and an explicit permission denial separately. Never
   bypass it with a service credential, direct API, shell, or a different environment connection.
 
 Every result inherits the logged-in user's token, accessible projects,
 and current Access Policy; the plugin cannot expand that authority.
 
-If `context_get`, capability discovery, or a business tool omits data required by its declared output, stop with a concise
+If environment verification, capability discovery, or a business tool omits data required by its declared output, stop with a concise
 contract error. Do not inspect local memory, Skill directories, source repositories, kubeconfigs, shell, CLI, or direct
 APIs to reconstruct MCP results, and do not retry the same failed discovery with guessed capability or project IDs.
 
