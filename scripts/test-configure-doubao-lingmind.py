@@ -97,7 +97,7 @@ class ConfigureDoubaoLingMindTest(unittest.TestCase):
     def test_first_install_preserves_a_colliding_user_skill(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             workspace = Path(temporary) / "workspace"
-            collision = workspace / ".user_skills" / "lingmind-business-query"
+            collision = workspace / ".user_skills" / "lingmind-data-assets"
             collision.mkdir(parents=True)
             (collision / "SKILL.md").write_text("personal content\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "not managed by LingMind"):

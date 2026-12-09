@@ -43,10 +43,10 @@ try {
   for (const server of ['lingmind-beta', 'lingmind-sandbox', 'lingmind-operator']) {
     assert(ctx.tools.get(`mcp__${server}__read_probe`));
   }
-  assert(catalog.some(skill => skill.name === 'lingmind-business-query'));
+  assert(catalog.some(skill => skill.name === 'lingmind-data-assets'));
   assert(catalog.some(skill => skill.name === 'lingmind-operator-observe'));
-  assert.equal(catalog.length, 17);
-  console.log('Target DSH runtime loaded 17 shared skills and independent Beta, Sandbox and Operator MCP tool namespaces using a local protocol fixture.');
+  assert.equal(catalog.length, 18);
+  console.log('Target DSH runtime loaded 18 shared skills and independent Beta, Sandbox and Operator MCP tool namespaces using a local protocol fixture.');
 } finally {
   await ctx.fiber.dispose();
 }

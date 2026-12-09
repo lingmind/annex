@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -118,6 +119,25 @@ class ConfigureWorkBuddyLingMindTest(unittest.TestCase):
             updated = json.loads((home / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
             self.assertIn("github", updated)
             self.assertEqual(updated["lingmind-sandbox"]["url"], "https://phoenix.sandbox.example/mcp")
+
+    def test_update_retires_published_skill_and_keeps_local_edits(self) -> None:
+        packaged = b"Old packaged skill."
+        digest = hashlib.sha256(packaged).hexdigest()
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            retired = home / "skills" / "lingmind-business-query" / "SKILL.md"
+            customized = home / "skills" / "lingmind-business-write" / "SKILL.md"
+            retired.parent.mkdir(parents=True)
+            customized.parent.mkdir(parents=True)
+            retired.write_bytes(packaged)
+            customized.write_text("Local instructions.", encoding="utf-8")
+            with patch.dict(MODULE.RETIRED_SKILL_DIGESTS, {
+                retired.parent.name: {digest}, customized.parent.name: {digest},
+            }):
+                MODULE.install(SOURCE, home, {"sandbox": "https://phoenix.example/mcp"}, "sandbox", set())
+            self.assertFalse(retired.exists())
+            self.assertEqual(customized.read_text(encoding="utf-8"), "Local instructions.")
+            self.assertTrue((home / "skills" / "lingmind-data-assets" / "SKILL.md").is_file())
 
     def test_first_install_requires_an_environment(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
