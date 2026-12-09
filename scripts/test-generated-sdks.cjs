@@ -28,7 +28,7 @@ async function main() {
     [incidents, 'listIncidents', { xRequestedProject: 'project-1', paginationPage: 2, paginationPageSize: 10, filtersState$eq: 'open', filtersPrimaryRuleHitDocumentId$eq: 'hit-1', responsibleForMe: true }, 'GET', '/proxy/radix/api/incidents'],
     [incidents, 'getIncident', { incidentId: 'incident-1' }, 'GET', '/proxy/radix/api/incidents/incident-1'],
     [incidents, 'getIncidentStats', {}, 'GET', '/proxy/radix/api/incidents/stats'],
-    [incidents, 'resolveIncident', { incidentId: 'incident-1', disposeIncidentRequest: { note: '已处置', retestResultId: 'retest-1', dispositionEvidenceIds: ['raw-1'] } }, 'POST', '/proxy/crux/api/ai/incidents/incident-1/resolve'],
+    [incidents, 'resolveIncident', { incidentId: 'incident-1', disposeIncidentRequest: { note: '已处置', monitoringRetest: { kind: 'displacement_3d', resultId: 'retest-1' }, dispositionEvidenceIds: ['raw-1'] } }, 'POST', '/proxy/crux/api/ai/incidents/incident-1/resolve'],
     [incidents, 'ignoreIncident', { incidentId: 'incident-1', disposeIncidentRequest: { note: '无需处置' } }, 'POST', '/proxy/crux/api/ai/incidents/incident-1/ignore'],
     [actions, 'listClosedLoopActions', { filtersIncidentDocumentId$eq: 'incident-1' }, 'GET', '/proxy/radix/api/closed-loop-actions'],
     [actions, 'getClosedLoopAction', { closedLoopActionId: 'action-1' }, 'GET', '/proxy/radix/api/closed-loop-actions/action-1'],

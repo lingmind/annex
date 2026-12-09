@@ -1,26 +1,12 @@
 ---
 name: lingmind-mission-wayline-operations
-description: Find inspection missions, inspect recorded flight replay, and generate or simulate project waylines through published LingMind tasks.
+description: Find flight missions, read recorded evidence, and generate, edit, or simulate a LingMind wayline.
 ---
 
-# LingMind mission and wayline operations
+# Work with missions and waylines
 
-Verify the environment with `lingmind-environment-context` and apply `lingmind-project-context` on that same connection,
-then select the exact mission, wayline, gateway, and device records with read tools. Read
-[business action safety](../../references/safe-actions.md) and the
-[sensitive input boundary](../../references/sensitive-input-boundary.md).
+- Past flight: use its mission ID, or search by the requested device, project, and time window. Read replay only for evidence the record does not provide.
+- Route planning: use the published preview, generate, edit, or simulation tool matching the task. Use a saved wayline ID for readback. Keep takeoff safety height, return-to-home height, and waypoint altitude distinct. Follow the tool's units and altitude reference.
+- Field execution: check whether the active release publishes the exact action. Verify the target, state, and [prerequisites](../../references/safe-actions.md), then obtain the host's confirmation. Read the actual receipt and persisted state before any retry.
 
-## Workflow
-
-1. For a past flight, find the mission in the requested project and time range. Use its ID to retrieve the replay and report the recorded time span and available evidence.
-2. For a planned flight, use the wayline generation task with the declared geometry and mission constraints. Preserve the returned wayline identity and any validation messages. For simulation, use the saved wayline and report the simulation result.
-3. Check the discovered catalog before offering an edit or field action. If the action is absent, identify the missing task. For an available field action, follow the owner's prerequisites and the host's approval for the specific target, then read back the recorded state.
-
-## Wayline flight-height semantics
-
-“安全起飞高度”“返航高度/全局返航高度”和“航点执行高度”是不同业务概念。Use the owner-published tool
-description, aliases and output schema to locate and explain them; never encode or guess their field paths, fallback
-order or unit in this Skill. If the active capability does not expose the requested concept, report the contract gap
-instead of inspecting unrelated fields.
-
-Never submit a token, credential, URL, filesystem path, manifest, environment variable, or command.
+Reuse the verified environment and project. If the selected release lacks a needed operation, report that operation. See [sensitive input handling](../../references/sensitive-input-boundary.md) for device or media inputs.

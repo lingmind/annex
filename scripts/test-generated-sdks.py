@@ -58,7 +58,7 @@ class GeneratedSDKTests(unittest.IsolatedAsyncioTestCase):
             (IncidentsApi, 'list_incidents', 'GET', '/proxy/radix/api/incidents', {}),
             (IncidentsApi, 'get_incident', 'GET', '/proxy/radix/api/incidents/incident-1', {'incident_id': 'incident-1'}),
             (IncidentsApi, 'get_incident_stats', 'GET', '/proxy/radix/api/incidents/stats', {}),
-            (IncidentsApi, 'resolve_incident', 'POST', '/proxy/crux/api/ai/incidents/incident-1/resolve', {'incident_id': 'incident-1', 'dispose_incident_request': DisposeIncidentRequest(note='已处置', retestResultId='retest-1', dispositionEvidenceIds=['raw-1'])}),
+            (IncidentsApi, 'resolve_incident', 'POST', '/proxy/crux/api/ai/incidents/incident-1/resolve', {'incident_id': 'incident-1', 'dispose_incident_request': DisposeIncidentRequest.from_dict({'note': '已处置', 'monitoringRetest': {'kind': 'displacement_3d', 'resultId': 'retest-1'}, 'dispositionEvidenceIds': ['raw-1']})}),
             (IncidentsApi, 'ignore_incident', 'POST', '/proxy/crux/api/ai/incidents/incident-1/ignore', {'incident_id': 'incident-1', 'dispose_incident_request': DisposeIncidentRequest(note='无需处置')}),
             (ClosedLoopActionsApi, 'list_closed_loop_actions', 'GET', '/proxy/radix/api/closed-loop-actions', {}),
             (ClosedLoopActionsApi, 'get_closed_loop_action', 'GET', '/proxy/radix/api/closed-loop-actions/action-1', {'closed_loop_action_id': 'action-1'}),
@@ -73,7 +73,7 @@ class GeneratedSDKTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((actual, urlsplit(url).path), (method, path))
                 self.assertEqual(headers['Authorization'], 'Bearer sdk-test-token')
                 if name == 'resolve_incident':
-                    self.assertEqual(body['retestResultId'], 'retest-1')
+                    self.assertEqual(body['monitoringRetest'], {'kind': 'displacement_3d', 'resultId': 'retest-1'})
                     self.assertEqual(body['dispositionEvidenceIds'], ['raw-1'])
                 if name.startswith('mark_'):
                     self.assertIsNone(body)
