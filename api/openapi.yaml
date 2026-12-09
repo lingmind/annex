@@ -1,15 +1,15 @@
 openapi: 3.1.0
 info:
-  title: LingMind Annex 开放集成 API
+  title: "LingMind Annex Integration API"
   version: 0.2.0
-  summary: 面向 LingMind 外部集成的稳定 API。
+  summary: "Stable APIs for external LingMind integrations."
   license:
     name: MIT
     identifier: MIT
-  description: >
-    LingMind Annex SDK/CLI 通过 Phoenix 网关调用 LingMind 能力。认证接口返回访问令牌和
-    当前用户上下文；资源接口使用 documentId 作为稳定的外部对象标识。Go SDK 会进一步把
-    原始记录映射为 Annex 标准对象。
+  description: >-
+    The Annex SDK and CLI call LingMind through Phoenix. Authentication returns tokens and the current
+    user. Use documentId as the stable identifier for business records. The Go SDK maps native records
+    to Annex types.
 servers:
   - url: https://{host}
     variables:
@@ -19,29 +19,29 @@ security:
   - BearerAuth: []
 tags:
   - name: Auth
-    description: Phoenix 用户名密码登录、短信登录、令牌刷新和退出。
+    description: "Sign in with a password or SMS code, refresh tokens, and sign out through Phoenix."
   - name: Devices
-    description: 设备清单和在线状态。
+    description: "Device inventory and online state."
   - name: Missions
-    description: 任务元数据和生命周期状态。
+    description: "Mission details and lifecycle state."
   - name: RawData
-    description: 采集媒体和数据元信息。
+    description: "Captured media and its metadata."
   - name: RuleHits
-    description: AI 和规则检测结果。
+    description: "AI detection and rule hits."
   - name: Webhooks
-    description: Annex 向外部系统投递的签名事件。
+    description: "Signed events that Annex delivers to external systems."
   - name: Incidents
-    description: 事件查询、统计与闭环处置。
+    description: "Search incidents, read statistics, and record dispositions."
   - name: ClosedLoopActions
-    description: 事件闭环策略执行和处理记录。
+    description: "Dispatch and inspect incident follow-up actions."
   - name: Messages
-    description: 当前登录用户的个人消息和已读操作。
+    description: "Read the current user's inbox and mark messages as read."
 paths:
   /api/auth/login:
     post:
       tags: [Auth]
       operationId: login
-      summary: 使用 LingMind 用户名密码登录 Phoenix。
+      summary: "Sign in with a LingMind username and password"
       security: []
       requestBody:
         required: true
@@ -51,7 +51,7 @@ paths:
               $ref: '#/components/schemas/AuthTokenRequest'
       responses:
         '200':
-          description: 访问令牌。
+          description: "Access and refresh tokens with the current user."
           content:
             application/json:
               schema:
@@ -68,8 +68,10 @@ paths:
     post:
       tags: [Auth]
       operationId: requestSmsCode
-      summary: 请求网页端短信登录验证码。
-      description: 仅在目标环境启用短信认证时可用；重发频率由服务端限制。
+      summary: "Request a web sign-in SMS code"
+      description: >-
+        Available when the target environment enables SMS authentication. The server limits resend
+        frequency.
       security: []
       requestBody:
         required: true
@@ -79,7 +81,7 @@ paths:
               $ref: '#/components/schemas/SmsCodeRequest'
       responses:
         '200':
-          description: 验证码挑战已创建并发送。
+          description: "SMS challenge created and code sent."
           content:
             application/json:
               schema:
@@ -98,7 +100,7 @@ paths:
     post:
       tags: [Auth]
       operationId: loginWithSms
-      summary: 使用短信验证码登录 Phoenix。
+      summary: "Sign in with an SMS code"
       security: []
       requestBody:
         required: true
@@ -108,7 +110,7 @@ paths:
               $ref: '#/components/schemas/SmsLoginRequest'
       responses:
         '200':
-          description: 访问令牌和当前用户上下文。
+          description: "Access and refresh tokens with the current user."
           content:
             application/json:
               schema:
@@ -129,7 +131,7 @@ paths:
     post:
       tags: [Auth]
       operationId: refreshAuthToken
-      summary: 使用 refresh token 刷新访问令牌。
+      summary: "Refresh the access token"
       security: []
       requestBody:
         required: true
@@ -139,7 +141,7 @@ paths:
               $ref: '#/components/schemas/AuthRefreshRequest'
       responses:
         '200':
-          description: 新的访问令牌。
+          description: "Refreshed tokens with the current user."
           content:
             application/json:
               schema:
@@ -156,10 +158,10 @@ paths:
     post:
       tags: [Auth]
       operationId: logout
-      summary: 退出当前 Phoenix access token。
-      description: >
-        优先从 Authorization Bearer 读取 access token；未传该 Header 时可在请求体中传入
-        access_token。无论上游令牌撤销是否返回错误，Phoenix 都会清理当前登录流程并返回成功消息。
+      summary: "Sign out of Phoenix"
+      description: >-
+        Send a bearer access token. Phoenix reads body field `access_token` only when the bearer
+        token is absent. Sign-out succeeds even if upstream revocation fails.
       security:
         - BearerAuth: []
         - {}
@@ -171,7 +173,7 @@ paths:
               $ref: '#/components/schemas/AuthRevokeRequest'
       responses:
         '200':
-          description: 已退出。
+          description: "Sign-out request processed."
           content:
             application/json:
               schema:
@@ -186,10 +188,10 @@ paths:
     get:
       tags: [Devices]
       operationId: listDevices
-      summary: 查询当前集成可见的设备列表。
-      description: >
-        默认只返回设备标量字段。可通过 populate 展开 project、edge、landmark、streams、groups、
-        alerts、missions、viewpoints、mqttBroker 以及设备属性组件。
+      summary: "List accessible devices"
+      description: >-
+        Returns scalar fields by default. Use `populate` for project, edge, landmark, streams, groups,
+        alerts, missions, viewpoints, mqttBroker, or device attribute components.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -202,14 +204,14 @@ paths:
             enum: [online, offline, error, maintenance, active]
         - name: filters[deviceType][$eq]
           in: query
-          description: 按设备类型精确筛选；设备类型可由平台能力扩展。
+          description: "Exact device type. The platform can add types."
           schema:
             type: string
         - $ref: '#/components/parameters/UpdatedAfter'
         - $ref: '#/components/parameters/UpdatedBefore'
       responses:
         '200':
-          description: 设备列表。
+          description: "Device list."
           content:
             application/json:
               schema:
@@ -225,22 +227,22 @@ paths:
     get:
       tags: [Devices]
       operationId: getDevice
-      summary: 查询单个设备。
-      description: >
-        默认只返回设备标量字段。可通过 populate 展开 project、edge、landmark、streams、groups、
-        alerts、missions、viewpoints、mqttBroker 以及设备属性组件。
+      summary: "Get a device"
+      description: >-
+        Returns scalar fields by default. Use `populate` for project, edge, landmark, streams, groups,
+        alerts, missions, viewpoints, mqttBroker, or device attribute components.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: deviceId
           in: path
           required: true
-          description: 设备 documentId。
+          description: "Device documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 设备。
+          description: "Device record."
           content:
             application/json:
               schema:
@@ -258,10 +260,10 @@ paths:
     get:
       tags: [Missions]
       operationId: listMissions
-      summary: 查询当前集成可见的任务列表。
-      description: >
-        默认只返回任务标量字段。可通过 populate 展开 wayline、device、rawData、trajectories、
-        viewpoints 和 project。
+      summary: "List accessible missions"
+      description: >-
+        Returns scalar fields by default. Use `populate` for wayline, device, rawData, trajectories,
+        viewpoints, or project.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -285,7 +287,7 @@ paths:
         - $ref: '#/components/parameters/UpdatedBefore'
       responses:
         '200':
-          description: 任务列表。
+          description: "Mission list."
           content:
             application/json:
               schema:
@@ -301,22 +303,22 @@ paths:
     get:
       tags: [Missions]
       operationId: getMission
-      summary: 查询单个任务。
-      description: >
-        默认只返回任务标量字段。可通过 populate 展开 wayline、device、rawData、trajectories、
-        viewpoints 和 project。
+      summary: "Get a mission"
+      description: >-
+        Returns scalar fields by default. Use `populate` for wayline, device, rawData, trajectories,
+        viewpoints, or project.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: missionId
           in: path
           required: true
-          description: 任务 documentId。
+          description: "Mission documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 任务。
+          description: "Mission record."
           content:
             application/json:
               schema:
@@ -334,11 +336,11 @@ paths:
     get:
       tags: [RawData]
       operationId: listRawData
-      summary: 查询当前集成可见的原始数据列表。
-      description: >
-        默认只返回原始数据标量字段。可通过 populate 展开 device、mission、wayline、trajectory、
-        viewpoint、landmark、spatialZone、storageConfig、project、dataProcesses、
-        rawNotes、aerialVideos 以及媒体和时空组件。
+      summary: "List accessible raw data"
+      description: >-
+        Returns scalar fields by default. Use `populate` for device, mission, wayline, trajectory,
+        viewpoint, landmark, spatialZone, storageConfig, project, dataProcesses, rawNotes, aerialVideos,
+        or media and spatiotemporal components.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -369,7 +371,7 @@ paths:
             format: date-time
       responses:
         '200':
-          description: 原始数据列表。
+          description: "Raw data list."
           content:
             application/json:
               schema:
@@ -385,23 +387,23 @@ paths:
     get:
       tags: [RawData]
       operationId: getRawData
-      summary: 查询单条原始数据记录。
-      description: >
-        默认只返回原始数据标量字段。可通过 populate 展开 device、mission、wayline、trajectory、
-        viewpoint、landmark、spatialZone、storageConfig、project、dataProcesses、
-        rawNotes、aerialVideos 以及媒体和时空组件。
+      summary: "Get a raw data record"
+      description: >-
+        Returns scalar fields by default. Use `populate` for device, mission, wayline, trajectory,
+        viewpoint, landmark, spatialZone, storageConfig, project, dataProcesses, rawNotes, aerialVideos,
+        or media and spatiotemporal components.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: rawDataId
           in: path
           required: true
-          description: 原始数据 documentId。
+          description: "Raw data documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 原始数据。
+          description: "Raw data record."
           content:
             application/json:
               schema:
@@ -419,15 +421,13 @@ paths:
     get:
       tags: [RuleHits]
       operationId: listRuleHits
-      summary: 查询当前集成可见的规则命中列表。
-      description: |
-        默认只返回规则命中标量字段。可通过 populate 展开 rule、evidences、rawDatum、
-        primaryIncident、relatedIncidents、reviewedBy、assignedReviewer、deduplicationDecision 和 project。
-        `populate=evidences` 返回证据的媒体引用、时间、位置、叠加图和摘要；
-        证据直接包含来源信息，不再包含 observation、检测结果或规则判定过程。
-        证据内的 stream、rawDatum、device、mission、wayline、spatialZone、detectionProfile
-        关系需使用深层 populate，例如：`populate[evidences][populate][0]=device`。
-        响应中的 `data[].evidences[]` 结构见 RuleHitEvidenceRecord。
+      summary: "List accessible rule hits"
+      description: >-
+        Returns scalar fields by default. Use `populate` for rule, evidences, rawDatum, primaryIncident,
+        relatedIncidents, reviewedBy, assignedReviewer, deduplicationDecision, or project. Evidence
+        includes media references, time, location, overlays, and a summary. Use nested populate for
+        source relations such as `populate[evidences][populate][0]=device`. See RuleHitEvidenceRecord
+        for `data[].evidences[]`.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -449,7 +449,7 @@ paths:
             type: string
         - name: filters[rawDatum][documentId][$eq]
           in: query
-          description: 按关联原始数据的 documentId 过滤。
+          description: "Filter by the related raw data documentId."
           schema:
             type: string
         - name: filters[occurredAt][$gte]
@@ -464,7 +464,7 @@ paths:
             format: date-time
       responses:
         '200':
-          description: 规则命中列表。
+          description: "Rule hit list."
           content:
             application/json:
               schema:
@@ -480,28 +480,26 @@ paths:
     get:
       tags: [RuleHits]
       operationId: getRuleHitFacets
-      summary: 按指定维度查询规则命中分组及审核计数。
-      description: |
-        用于规则命中目录和筛选导航，基于 filters 匹配的全部记录分组，不受分页限制，
-        dimension 必填，每次选择一个维度。
-        rule 使用命中关联的规则；spatialZone 使用首条证据直接关联的区域。
-        occurredAt 按指定时区的自然日分组，并返回 UTC 起止时间（含起点、不含终点）。
-        其他维度的 value 为关联对象 documentId；缺失关联或时间时 value 为 null。
-        日期分组倒序，其他分组按名称排序，缺失值分组排在最后；无记录的分组不返回。
-        stats 和 totals 包含待审核、已领取以及已审核的各类结论计数。
-        响应直接返回分组对象，不包含 data/meta 包装。
+      summary: "Group rule hits and count review outcomes"
+      description: >-
+        Group all matching hits before pagination. Select one dimension. Rule uses the linked rule, and
+        spatialZone uses the first evidence record's zone. occurredAt groups by local calendar day and
+        returns UTC bounds, inclusive at start and exclusive at end. Other group values are related
+        document IDs. Missing values are null and sort last. Dates sort newest first and other groups
+        sort by name. Empty groups are omitted. Review counts include pending, claimed, and reviewed
+        outcomes. Returns the facet object directly.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: dimension
           in: query
           required: true
-          description: 分组维度：区域、发生日期或规则。
+          description: "Group by spatial zone, occurrence date, or rule."
           schema:
             type: string
             enum: [spatialZone, occurredAt, rule]
         - name: tzOffsetMinutes
           in: query
-          description: 相对 UTC 的时区偏移分钟数；北京时间为 480，用于 occurredAt 分组。
+          description: "UTC offset in minutes for occurredAt groups. Use 480 for Beijing time."
           schema:
             type: integer
             minimum: -840
@@ -537,13 +535,13 @@ paths:
             format: date-time
       responses:
         '200':
-          description: 分组及审核计数。
+          description: "Groups and review counts."
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RuleHitFacetsResponse'
         '400':
-          description: 分组维度或时区参数无效。
+          description: "Invalid group dimension or time-zone offset."
           content:
             application/json:
               schema:
@@ -563,25 +561,25 @@ paths:
     get:
       tags: [RuleHits]
       operationId: getRuleHitStats
-      summary: 查询当前集成可见的规则命中统计。
-      description: |
-        按 occurredAt 统计截至当前时刻的滚动时间窗口，返回分类汇总、时间序列和最近命中。
-        day 按小时分桶，week 和 month 按天分桶，year 按月分桶；空时间桶补零。
-        tzOffsetMinutes 用于时间桶边界和标签，窗口起止时间仍返回 UTC 时间。
-        category 和 categories 的值合并去重；未分类命中使用 uncategorized。
-        响应直接返回统计对象，不包含 data/meta 包装。
+      summary: "Get rule hit statistics"
+      description: >-
+        Summarize occurrences through the current time by category, time bucket, and recent hit. Day
+        uses hourly buckets, week and month use daily buckets, and year uses monthly buckets. Empty
+        buckets have zero counts. The UTC offset sets bucket boundaries and labels. Window bounds are
+        UTC. Category filters are merged and deduplicated. Unclassified hits use uncategorized. Returns
+        the statistics object directly.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: range
           in: query
-          description: 滚动时间范围：最近一天、七天、一个月或一年。
+          description: "Rolling window of one day, seven days, one month, or one year."
           schema:
             type: string
             enum: [day, week, month, year]
             default: day
         - name: tzOffsetMinutes
           in: query
-          description: 相对 UTC 的时区偏移分钟数；北京时间为 480。
+          description: "UTC offset in minutes. Use 480 for Beijing time."
           schema:
             type: integer
             minimum: -840
@@ -589,12 +587,12 @@ paths:
             default: 0
         - name: category
           in: query
-          description: 分类筛选，多个分类以逗号分隔。
+          description: "Comma-separated categories."
           schema:
             type: string
         - name: categories
           in: query
-          description: 分类筛选数组，也支持在每个值中使用逗号分隔。
+          description: "Category filter values. Each value can contain comma-separated categories."
           style: form
           explode: true
           schema:
@@ -603,19 +601,19 @@ paths:
               type: string
         - name: recentLimit
           in: query
-          description: 最近命中数量；服务端向下取整并限制在 1 到 100 之间。
+          description: "Recent hit count, rounded down and clamped to 1–100."
           schema:
             type: number
             default: 10
       responses:
         '200':
-          description: 规则命中统计。
+          description: "Rule hit statistics."
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RuleHitStatsResponse'
         '400':
-          description: 统计参数无效。
+          description: "Invalid statistics parameters."
           content:
             application/json:
               schema:
@@ -635,27 +633,25 @@ paths:
     get:
       tags: [RuleHits]
       operationId: getRuleHit
-      summary: 查询单条规则命中。
-      description: |
-        默认只返回规则命中标量字段。可通过 populate 展开 rule、evidences、rawDatum、
-        primaryIncident、relatedIncidents、reviewedBy、assignedReviewer、deduplicationDecision 和 project。
-        `populate=evidences` 返回证据的媒体引用、时间、位置、叠加图和摘要；
-        证据直接包含来源信息，不再包含 observation、检测结果或规则判定过程。
-        证据内的 stream、rawDatum、device、mission、wayline、spatialZone、detectionProfile
-        关系需使用深层 populate，例如：`populate[evidences][populate][0]=device`。
-        响应中的 `data.evidences[]` 结构见 RuleHitEvidenceRecord。
+      summary: "Get a rule hit"
+      description: >-
+        Returns scalar fields by default. Use `populate` for rule, evidences, rawDatum, primaryIncident,
+        relatedIncidents, reviewedBy, assignedReviewer, deduplicationDecision, or project. Evidence
+        includes media references, time, location, overlays, and a summary. Use nested populate for
+        source relations such as `populate[evidences][populate][0]=device`. See RuleHitEvidenceRecord
+        for `data.evidences[]`.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: ruleHitId
           in: path
           required: true
-          description: 规则命中 documentId。
+          description: "Rule hit documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 规则命中。
+          description: "Rule hit record."
           content:
             application/json:
               schema:
@@ -674,9 +670,13 @@ paths:
       tags:
         - Incidents
       operationId: listIncidents
-      summary: 查询事件列表。
-      description: 默认只返回标量字段；关系需显式 populate，查询受当前用户的项目和数据权限约束。 可展开 project、primaryRuleHit、relatedRuleHits、responsibleUsers、alerts、closedLoopActions、acknowledgedBy、resolvedBy、displacement、responsibilityZone、dispositionEvidence。区域负责人可处置，其他获授权用户可查看事件和处理记录；处置必须调用
-        Crux resolve/ignore 操作。
+      summary: "List incidents"
+      description: >-
+        Returns scalar fields by default within the user's data scope. Use `populate` for project,
+        primaryRuleHit, relatedRuleHits, responsibleUsers, alerts, closedLoopActions, acknowledgedBy,
+        resolvedBy, displacement, responsibilityZone, or dispositionEvidence. Active zone owners can
+        resolve or ignore incidents through Crux. Other authorized users can read incidents and their
+        disposition records.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -691,7 +691,7 @@ paths:
               - acknowledged
               - resolved
               - ignored
-            description: 事件状态
+            description: "Incident state."
         - name: filters[severity][$eq]
           in: query
           schema:
@@ -701,7 +701,7 @@ paths:
               - warning
               - major
               - critical
-            description: 事件严重级别
+            description: "Incident severity."
         - name: filters[type][$eq]
           in: query
           schema:
@@ -712,7 +712,7 @@ paths:
               - platform_event
               - mission_event
               - displacement_incident
-            description: 事件类型
+            description: "Incident type."
         - name: filters[primaryRuleHit][documentId][$eq]
           in: query
           schema:
@@ -729,22 +729,26 @@ paths:
             format: date-time
         - name: sort
           in: query
-          description: Strapi 排序，例如 occurredAt:desc；多字段使用 sort[0]、sort[1]。
+          description: >-
+            Strapi sort expression such as `occurredAt:desc`. For multiple fields use `sort[0]`,
+            `sort[1]`, and so on.
           schema:
             type: string
         - name: responsibleForMe
           in: query
-          description: true 时按主规则命中首条证据所在区域的活跃负责人筛选。
+          description: >-
+            When true, filter by active owners of the zone linked to the primary rule hit's first
+            evidence.
           schema:
             type: boolean
         - name: spatialZoneId
           in: query
-          description: 按主规则命中首条证据所在区域的 documentId 筛选。
+          description: "Filter by the zone documentId of the primary rule hit's first evidence."
           schema:
             type: string
       responses:
         '200':
-          description: 查询事件列表。
+          description: "Incident list."
           content:
             application/json:
               schema:
@@ -761,20 +765,20 @@ paths:
       tags:
         - Incidents
       operationId: getIncident
-      summary: 查询单条事件。
-      description: 关系仅在显式 populate 后返回；不会扩大当前用户的数据访问范围。
+      summary: "Get an incident"
+      description: "Use `populate` to include authorized relations."
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: incidentId
           in: path
           required: true
-          description: 事件 documentId。
+          description: "Incident documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 查询单条事件。
+          description: "Incident record."
           content:
             application/json:
               schema:
@@ -793,10 +797,12 @@ paths:
       tags:
         - ClosedLoopActions
       operationId: listClosedLoopActions
-      summary: 查询闭环动作记录列表。
-      description: 默认只返回标量字段；关系需显式 populate，查询受当前用户的项目和数据权限约束。 按事件查询使用 filters[incident][documentId][$eq]。可展开
-        project、detectionProfile、ruleHit、incident、alert、device、creator、updater。incident_resolved/incident_ignored
-        为不可修改、不可删除的处置审计记录。
+      summary: "List closed-loop actions"
+      description: >-
+        Returns scalar fields within the user's scope. Use `filters[incident][documentId][$eq]` to
+        filter by incident. Use `populate` for project, detectionProfile, ruleHit, incident, alert,
+        device, creator, or updater. The incident_resolved and incident_ignored actions are immutable
+        audit records.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
@@ -847,12 +853,14 @@ paths:
             format: date-time
         - name: sort
           in: query
-          description: Strapi 排序，例如 occurredAt:desc；多字段使用 sort[0]、sort[1]。
+          description: >-
+            Strapi sort expression such as `occurredAt:desc`. For multiple fields use `sort[0]`,
+            `sort[1]`, and so on.
           schema:
             type: string
       responses:
         '200':
-          description: 查询闭环动作记录列表。
+          description: "Closed-loop action list."
           content:
             application/json:
               schema:
@@ -869,20 +877,20 @@ paths:
       tags:
         - ClosedLoopActions
       operationId: getClosedLoopAction
-      summary: 查询单条闭环动作记录。
-      description: 关系仅在显式 populate 后返回；不会扩大当前用户的数据访问范围。
+      summary: "Get a closed-loop action"
+      description: "Use `populate` to include authorized relations."
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - $ref: '#/components/parameters/Populate'
         - name: closedLoopActionId
           in: path
           required: true
-          description: 闭环动作记录 documentId。
+          description: "Closed-loop action documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 查询单条闭环动作记录。
+          description: "Closed-loop action record."
           content:
             application/json:
               schema:
@@ -901,15 +909,19 @@ paths:
       tags:
         - Incidents
       operationId: resolveIncident
-      summary: 解决事件。
-      description: 需要 ai-event:resolve 权限且调用者为事件所在区域的活跃负责人。仅 open/acknowledged 事件可处理，已处理事件返回 409。处理与审计记录及个人消息在同一持久化事务中写入。
-        位移事件解决须提交合格复测成果和 1 至 20 份不重复的现场处置证据；同时校验成果和证据访问权限。
+      summary: "Resolve an incident"
+      description: >-
+        Requires `ai-event:resolve` and active ownership of the incident's zone. Only open or
+        acknowledged incidents can be resolved. A closed incident returns 409. The disposition, audit
+        action, and inbox messages are saved in one transaction. Resolving a monitoring incident
+        requires a retest that matches the incident kind. A displacement incident also requires 1–20
+        unique raw evidence IDs. Access to each retest and evidence record is checked.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: incidentId
           in: path
           required: true
-          description: 事件 documentId。
+          description: "Incident documentId."
           schema:
             type: string
       requestBody:
@@ -920,7 +932,7 @@ paths:
               $ref: '#/components/schemas/DisposeIncidentRequest'
       responses:
         '201':
-          description: 解决事件。
+          description: "Recorded resolution."
           content:
             application/json:
               schema:
@@ -943,15 +955,17 @@ paths:
       tags:
         - Incidents
       operationId: ignoreIncident
-      summary: 忽略事件。
-      description: 需要 ai-event:resolve 权限且调用者为事件所在区域的活跃负责人。仅 open/acknowledged 事件可处理，已处理事件返回 409。处理与审计记录及个人消息在同一持久化事务中写入。
-        忽略只使用 note；不要求复测成果和处置证据。
+      summary: "Ignore an incident"
+      description: >-
+        Requires `ai-event:resolve` and active ownership of the incident's zone. Only open or
+        acknowledged incidents can be ignored. A closed incident returns 409. The disposition, audit
+        action, and inbox messages are saved in one transaction. Supply a note.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: incidentId
           in: path
           required: true
-          description: 事件 documentId。
+          description: "Incident documentId."
           schema:
             type: string
       requestBody:
@@ -962,7 +976,7 @@ paths:
               $ref: '#/components/schemas/DisposeIncidentRequest'
       responses:
         '201':
-          description: 忽略事件。
+          description: "Recorded decision to ignore the incident."
           content:
             application/json:
               schema:
@@ -985,15 +999,17 @@ paths:
       tags:
         - ClosedLoopActions
       operationId: dispatchIncidentClosedLoop
-      summary: 执行事件闭环策略。
-      description: 根据事件主规则命中的检测配置规划并执行闭环动作，可能包含无人机喊话等设备操作。需要 ai-event:resolve 权限。响应直接返回动作 ID 汇总，不含 data/meta
-        包装；各动作最终状态通过 closed-loop-actions 查询。
+      summary: "Dispatch an incident's closed-loop actions"
+      description: >-
+        Requires `ai-event:resolve`. Runs the policy from the primary rule hit's detection
+        configuration. Actions may include device operations such as drone announcements. Returns action
+        IDs directly. Read closed-loop action records for the final states.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: incidentId
           in: path
           required: true
-          description: 事件 documentId。
+          description: "Incident documentId."
           schema:
             type: string
       requestBody:
@@ -1004,7 +1020,7 @@ paths:
               $ref: '#/components/schemas/ClosedLoopDispatchRequest'
       responses:
         '201':
-          description: 执行事件闭环策略。
+          description: "Action IDs by dispatch outcome."
           content:
             application/json:
               schema:
@@ -1025,9 +1041,11 @@ paths:
       tags:
         - Messages
       operationId: listMessages
-      summary: 查询当前用户的个人消息。
-      description: 需要登录用户身份，仅返回 recipient 为当前用户的消息，跨项目汇总，不使用 X-Requested-Project。按 createdAt:desc、documentId:desc
-        排序。meta.pagination.total 是筛选后数量；meta.total 和 meta.unread 是整个个人收件箱计数。
+      summary: "List the current user's messages"
+      description: >-
+        Lists the authenticated user's inbox across projects, ordered by descending createdAt and
+        documentId. `meta.pagination.total` counts filtered results. `meta.total` and `meta.unread`
+        count the whole inbox.
       parameters:
         - name: page
           in: query
@@ -1044,7 +1062,7 @@ paths:
             default: 20
         - name: unread
           in: query
-          description: true 时仅查询未读消息。
+          description: "Set to true to return unread messages only."
           schema:
             type: boolean
         - name: type
@@ -1062,12 +1080,14 @@ paths:
               - reminder
         - name: search
           in: query
-          description: 标题和内容不区分大小写搜索；去除首尾空白后取前 200 字。
+          description: >-
+            Case-insensitive title and content search. The server trims the term and uses its first 200
+            characters.
           schema:
             type: string
         - name: days
           in: query
-          description: 最近 7 或 30 天；省略时不限制时间。
+          description: "Limit to the last 7 or 30 days. Omit to include all dates."
           schema:
             type: string
             enum:
@@ -1075,7 +1095,7 @@ paths:
               - '30'
       responses:
         '200':
-          description: 查询当前用户的个人消息。
+          description: "Messages and inbox counts."
           content:
             application/json:
               schema:
@@ -1091,12 +1111,14 @@ paths:
       tags:
         - Messages
       operationId: markAllMessagesRead
-      summary: 将当前用户的全部未读消息标记已读。
-      description: 仅更新当前登录用户的未读消息，不需要请求体。消息已读、不存在或属于其他用户时返回 count=0；操作可重复调用。全部已读不受列表筛选条件限制。
+      summary: "Mark all inbox messages as read"
+      description: >-
+        Mark all unread messages for the current user as read without a request body. List filters
+        do not apply.
       parameters: []
       responses:
         '200':
-          description: 将当前用户的全部未读消息标记已读。
+          description: "Number of messages marked as read."
           content:
             application/json:
               schema:
@@ -1112,18 +1134,20 @@ paths:
       tags:
         - Messages
       operationId: markMessageRead
-      summary: 将当前用户的一条消息标记已读。
-      description: 仅更新当前登录用户的未读消息，不需要请求体。消息已读、不存在或属于其他用户时返回 count=0；操作可重复调用。全部已读不受列表筛选条件限制。
+      summary: "Mark a message as read"
+      description: >-
+        Mark one unread message for the current user as read without a request body. Returns zero
+        for an already-read, missing, or inaccessible message.
       parameters:
         - name: messageId
           in: path
           required: true
-          description: 消息 documentId。
+          description: "Message documentId."
           schema:
             type: string
       responses:
         '200':
-          description: 将当前用户的一条消息标记已读。
+          description: "Number of messages marked as read."
           content:
             application/json:
               schema:
@@ -1139,9 +1163,11 @@ paths:
       tags:
         - Incidents
       operationId: getIncidentStats
-      summary: 查询事件闭环统计。
-      description: 按发生时间统计事件，resolved 和 ignored 均计入已闭环。响应直接返回报告对象，不含 data/meta 包装；趋势包括严重级别、类型、项目、区域和规则。当前最多扫描
-        5000 条，limit 控制各分组和最近事件条数。
+      summary: "Get incident disposition statistics"
+      description: >-
+        Summarize incidents by occurrence time. Resolved and ignored incidents count as closed. Returns
+        severity, type, project, zone, and rule breakdowns directly. Scans up to 5000 records. The limit
+        controls groups and recent incidents.
       parameters:
         - $ref: '#/components/parameters/ProjectID'
         - name: range
@@ -1157,13 +1183,13 @@ paths:
             default: month
         - name: start
           in: query
-          description: range=custom 时必填，包含起点。
+          description: "Inclusive start time. Required for a custom range."
           schema:
             type: string
             format: date-time
         - name: end
           in: query
-          description: range=custom 时必填，不包含终点；须晚于 start。
+          description: "Exclusive end time. Required for a custom range and must be later than start."
           schema:
             type: string
             format: date-time
@@ -1190,32 +1216,32 @@ paths:
             default: 24
         - name: project
           in: query
-          description: 项目 documentId，多个值以逗号分隔。
+          description: "Comma-separated project document IDs."
           schema:
             type: string
         - name: spatialZone
           in: query
-          description: 区域 documentId，多个值以逗号分隔。
+          description: "Comma-separated spatial zone document IDs."
           schema:
             type: string
         - name: rule
           in: query
-          description: 规则 code 或名称，多个值以逗号分隔。
+          description: "Comma-separated rule codes or names."
           schema:
             type: string
         - name: severity
           in: query
-          description: 严重级别，多个值以逗号分隔。
+          description: "Comma-separated severity values."
           schema:
             type: string
         - name: state
           in: query
-          description: 事件状态，多个值以逗号分隔。
+          description: "Comma-separated incident states."
           schema:
             type: string
       responses:
         '200':
-          description: 查询事件闭环统计。
+          description: "Incident disposition report."
           content:
             application/json:
               schema:
@@ -1234,25 +1260,27 @@ webhooks:
     post:
       tags: [Webhooks]
       operationId: receiveAnnexEvent
-      summary: 接收 LingMind Annex Webhook 事件。
+      summary: "Receive a signed Annex webhook event"
       security: []
       parameters:
         - name: X-LM-Event
           in: header
           required: true
-          description: 事件类型，应与请求体 type 一致。
+          description: "Event type. Must match the body type."
           schema:
             type: string
         - name: X-LM-Delivery
           in: header
           required: true
-          description: 本次投递的唯一标识，接收方可用于幂等处理。
+          description: "Unique delivery ID for idempotent processing."
           schema:
             type: string
         - name: X-LM-Timestamp
           in: header
           required: true
-          description: 用于签名的 Unix 秒级时间戳，默认允许前后 5 分钟偏差。
+          description: >-
+            Unix timestamp in seconds used for signing. The default tolerance is five minutes in either
+            direction.
           schema:
             type: string
             pattern: '^\d+$'
@@ -1272,11 +1300,11 @@ webhooks:
               $ref: '#/components/schemas/EventEnvelope'
       responses:
         '204':
-          description: 事件已接收。
+          description: "Event accepted."
         '400':
-          description: 请求无效。
+          description: "Invalid request."
         '401':
-          description: 签名校验失败。
+          description: "Signature verification failed."
 components:
   securitySchemes:
     BearerAuth:
@@ -1288,33 +1316,28 @@ components:
       name: X-Requested-Project
       in: header
       required: false
-      description: >
-        当前请求选择的 Radix 项目 documentId。省略时使用用户默认项目；指定值必须位于当前用户的数据权限范围内。
+      description: >-
+        Requested Radix project documentId. Defaults to the user's project when omitted. The selected
+        project must be accessible to the user.
       schema:
         type: string
     Populate:
       name: populate
       in: query
       required: false
-      description: |
-        关系、媒体和组件展开参数。省略时这些字段不会出现在响应中；传单个根字段名
-        （如 project）只展开该字段。对外集成禁止通配展开，必须显式选择所需关系。
-        多关系、深层关系或字段裁剪使用方括号查询语法，例如：
-        - 裁剪项目字段：`populate[project][fields][0]=documentId&populate[project][fields][1]=code`
-        - 展开 RuleHit 证据中的设备和原始数据：
-          `populate[evidences][populate][0]=device&populate[evidences][populate][1]=rawDatum`
-        每一级 `populate[字段名][populate]` 指向当前字段的子对象；末级 `[0]=device`
-        选择 Evidence 的 device 关系。其他同级字段可用 `[1]` 等索引添加。
-        方括号形式中的每个 `key=value` 是独立查询参数；不要把整段表达式作为
-        `populate` 的单个值传入。
-        populate 不扩大当前用户的项目、权限或对象访问范围。
+      description: >-
+        Use `populate` to include specific relations, media, or components. These fields are omitted by
+        default. Send multiple or nested selections as separate bracketed query parameters. For example,
+        send `populate[evidences][populate][0]=device` and `populate[evidences][populate][1]=rawDatum`
+        separately. Use `populate[project][fields][0]=documentId` to select one field. Wildcard
+        expansion is unavailable to integrations. Existing access permissions apply.
       schema:
         type: string
         minLength: 1
         pattern: '^[A-Za-z][A-Za-z0-9_.-]*$'
       examples:
         project:
-          summary: 展开单个关系
+          summary: "Include a single relation"
           value: project
     Page:
       name: pagination[page]
@@ -1345,49 +1368,49 @@ components:
         format: date-time
   responses:
     BadRequest:
-      description: 请求参数无效。
+      description: "Invalid request parameters."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Unauthorized:
-      description: 缺少凭证或凭证无效。
+      description: "Missing or invalid credentials."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Forbidden:
-      description: 凭证有效，但缺少所需 LingMind 权限或对象访问范围。
+      description: "Required permission or data scope denied."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     NotFound:
-      description: 资源不存在，或不在调用方权限边界内。
+      description: "Resource not found or inaccessible."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Conflict:
-      description: 事件状态冲突；事件已被处理，请刷新后查看最新记录。
+      description: "The incident was already handled. Read its current state before retrying."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     TooManyRequests:
-      description: 请求过于频繁。
+      description: "Request rate limit exceeded."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     ServiceUnavailable:
-      description: 认证服务或依赖服务暂时不可用。
+      description: "Authentication or a dependency is temporarily unavailable."
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Error:
-      description: 错误响应。
+      description: "Error response."
       content:
         application/json:
           schema:
@@ -1399,11 +1422,11 @@ components:
       properties:
         username:
           type: string
-          description: LingMind 用户名。
+          description: "LingMind username."
         password:
           type: string
           format: password
-          description: LingMind 密码。
+          description: "LingMind password."
     AuthRefreshRequest:
       type: object
       required: [refresh_token]
@@ -1416,7 +1439,7 @@ components:
       properties:
         access_token:
           type: string
-          description: 待退出的 access token。也可以通过 Authorization Bearer 传入。
+          description: "Access token to revoke. An Authorization bearer token takes precedence."
     SmsCodeRequest:
       type: object
       required: [phone]
@@ -1424,7 +1447,7 @@ components:
         phone:
           type: string
           minLength: 1
-          description: 已登记或允许自动注册的手机号码。
+          description: "Registered phone number or a phone number eligible for automatic registration."
     SmsCodeResponse:
       type: object
       required: [challenge_id, expires_at, retry_after]
@@ -1437,7 +1460,7 @@ components:
         retry_after:
           type: integer
           minimum: 0
-          description: 再次发送验证码前需等待的秒数。
+          description: "Seconds to wait before requesting another code."
     SmsLoginRequest:
       type: object
       required: [challenge_id, code]
@@ -1460,12 +1483,12 @@ components:
           examples: [Bearer]
         expires_in:
           type: integer
-          description: access token 有效秒数。
+          description: "Access token lifetime in seconds."
         refresh_token:
           type: string
         refresh_expires_in:
           type: integer
-          description: refresh token 有效秒数。
+          description: "Refresh token lifetime in seconds."
         issued_at:
           type: string
           format: date-time
@@ -1646,7 +1669,7 @@ components:
         total:
           type: integer
           minimum: 0
-          description: 匹配记录总数，按命中去重。
+          description: "Number of distinct matching rule hits."
         totals:
           $ref: '#/components/schemas/RuleHitFacetReviewCounts'
         facets:
@@ -1657,19 +1680,19 @@ components:
             properties:
               key:
                 type: string
-                description: 分组标识，由 [dimension, value] 的 JSON 字符串组成。
+                description: "Group key encoded as a JSON string of [dimension, value]."
               label:
                 type: string
-                description: 关联对象名称、YYYY-MM-DD 日期或缺失值提示。
+                description: "Related record name, date in YYYY-MM-DD format, or missing-value label."
               count:
                 type: integer
                 minimum: 0
               value:
                 type: [string, 'null']
-                description: 关联对象 documentId 或 YYYY-MM-DD 日期；缺失时为 null。
+                description: "Related record documentId or date in YYYY-MM-DD format. Null if missing."
               range:
                 type: object
-                description: 仅 occurredAt 维度且日期有效时返回。
+                description: "Present for a valid occurredAt date group."
                 required: [start, end]
                 properties:
                   start:
@@ -1683,7 +1706,7 @@ components:
     RuleHitFacetReviewCounts:
       type: object
       required: [total, pending, claimed, true_positive, false_positive, uncertain, duplicate]
-      description: pending、claimed 按 reviewState 计数；reviewed 按 reviewDecision 计入各结论。
+      description: "Pending and claimed counts use reviewState. Reviewed counts use reviewDecision."
       properties:
         total:
           type: integer
@@ -1723,11 +1746,11 @@ components:
             start:
               type: string
               format: date-time
-              description: 统计窗口起点，包含该时刻。
+              description: "Inclusive statistics window start."
             end:
               type: string
               format: date-time
-              description: 统计窗口终点，不包含该时刻。
+              description: "Exclusive statistics window end."
             bucket:
               type: string
               enum: [hour, day, month]
@@ -1746,19 +1769,21 @@ components:
               $ref: '#/components/schemas/RuleHitCategoryCounts'
         categories:
           type: array
-          description: 窗口内出现的分类，按名称升序排列。
+          description: "Categories present in the window, sorted by name."
           items:
             type: string
         series:
           type: array
-          description: 按时间桶升序排列，包含空时间桶。
+          description: "Buckets in ascending time order, including empty buckets."
           items:
             type: object
             required: [date, total, categories]
             properties:
               date:
                 type: string
-                description: 按指定时区生成的时间桶标签；hour 为 HH:00，day 为 M.DD，month 为 YYYY.MM。
+                description: >-
+                  Local time label. Hourly labels are HH:00, daily labels M.DD, and monthly labels
+                  YYYY.MM.
               total:
                 type: integer
                 minimum: 0
@@ -1766,13 +1791,13 @@ components:
                 $ref: '#/components/schemas/RuleHitCategoryCounts'
         recent:
           type: array
-          description: 窗口内最近的命中，按 occurredAt、createdAt 降序排列。
+          description: "Recent hits, sorted by descending occurredAt and createdAt."
           maxItems: 100
           items:
             $ref: '#/components/schemas/RuleHitStatsRecentHit'
     RuleHitCategoryCounts:
       type: object
-      description: 分类名称到命中数量的映射；未分类使用 uncategorized。
+      description: "Hit counts by category. Unclassified hits use uncategorized."
       additionalProperties:
         type: integer
         minimum: 0
@@ -1782,7 +1807,7 @@ components:
       properties:
         id:
           type: string
-          description: 规则命中 documentId。
+          description: "Rule hit documentId."
         occurredAt:
           type: string
           format: date-time
@@ -1799,7 +1824,7 @@ components:
           type: [string, 'null']
         stream:
           type: object
-          description: 首条证据直接关联的流；无关联流时省略。
+          description: "Stream linked to the first evidence record, if present."
           properties:
             documentId:
               type: string
@@ -1876,14 +1901,14 @@ components:
             code:
               type: string
               maxLength: 128
-              description: 事件编码，唯一标识
+              description: "Unique incident code."
             title:
               type: string
               maxLength: 255
-              description: 事件标题
+              description: "Incident title."
             description:
               type: string
-              description: 事件描述
+              description: "Incident description."
             type:
               type: string
               enum:
@@ -1892,7 +1917,7 @@ components:
                 - platform_event
                 - mission_event
                 - displacement_incident
-              description: 事件类型
+              description: "Incident type."
             severity:
               type: string
               enum:
@@ -1900,7 +1925,7 @@ components:
                 - warning
                 - major
                 - critical
-              description: 事件严重级别
+              description: "Incident severity."
             state:
               type: string
               enum:
@@ -1908,70 +1933,70 @@ components:
                 - acknowledged
                 - resolved
                 - ignored
-              description: 事件状态
+              description: "Incident state."
             project:
               anyOf:
                 - $ref: '#/components/schemas/RelationRecord'
                 - type: 'null'
-              description: 所属项目
+              description: "Owning project."
             context:
-              description: 事件级结构化上下文
+              description: "Structured incident context."
             occurredAt:
               type:
                 - string
                 - 'null'
               format: date-time
-              description: 发生时间
+              description: "Occurrence time."
             acknowledgedAt:
               type:
                 - string
                 - 'null'
               format: date-time
-              description: 确认时间
+              description: "Acknowledgment time."
             resolvedAt:
               type:
                 - string
                 - 'null'
               format: date-time
-              description: 解决时间
+              description: "Resolution time."
             acknowledgedBy:
               anyOf:
                 - $ref: '#/components/schemas/RelationRecord'
                 - type: 'null'
-              description: 确认人
+              description: "User who acknowledged the incident."
             resolvedBy:
               anyOf:
                 - $ref: '#/components/schemas/RelationRecord'
                 - type: 'null'
-              description: 解决人
+              description: "User who resolved the incident."
             primaryRuleHit:
               anyOf:
                 - $ref: '#/components/schemas/RuleHitRecord'
                 - type: 'null'
-              description: 生成该事件的主规则命中
+              description: "Primary rule hit that generated the incident."
             relatedRuleHits:
               type: array
               items:
                 $ref: '#/components/schemas/RuleHitRecord'
-              description: 合并到该事件的相关规则命中
+              description: "Related rule hits merged into this incident."
             responsibleUsers:
               type: array
               items:
                 $ref: '#/components/schemas/RelationRecord'
-              description: 负责处置并接收通知的用户
+              description: "Users responsible for disposition and notified of the incident."
             alerts:
               type: array
               items:
                 $ref: '#/components/schemas/RelationRecord'
-              description: 触发的告警
+              description: "Triggered alerts."
             closedLoopActions:
               type: array
               items:
                 $ref: '#/components/schemas/RelationRecord'
-              description: 关联的闭环动作记录
+              description: "Related closed-loop action records."
             resolutionNote:
               type: string
-              description: 处置说明或忽略原因
+              description: "Resolution note or reason for ignoring the incident."
             displacement:
               anyOf:
                 - $ref: '#/components/schemas/RelationRecord'
@@ -1980,7 +2005,7 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/RawDataRecord'
-              description: 由位移事件关闭事务冻结并保留的现场处置原始证据
+              description: "Original field evidence frozen when a displacement incident is closed."
             responsibilityZone:
               anyOf:
                 - $ref: '#/components/schemas/RelationRecord'
@@ -2096,16 +2121,78 @@ components:
           type: string
           minLength: 1
           maxLength: 500
-          description: 处置说明或忽略原因，服务端去除首尾空白后校验。
-        retestResultId:
-          type: string
-          description: 位移事件解决时必填，合格复测 displacement 的 documentId。
+          pattern: '^\s*\S'
+          description: "Resolution note or reason for ignoring the incident."
+        monitoringRetest:
+          $ref: '#/components/schemas/MonitoringRetest'
+          description: Used only when resolving a monitoring incident.
         dispositionEvidenceIds:
           type: array
-          maxItems: 30
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
           items:
             type: string
-          description: 现场处置原始数据 documentId；位移事件解决时须提供 1 至 20 个不重复 ID。
+            pattern: '^[A-Za-z0-9_-]{1,191}$'
+          description: >-
+            Raw data document IDs for field evidence. Displacement resolution requires 1–20 distinct
+            IDs. The ignore operation discards this field.
+    MonitoringRetest:
+      description: Required when resolving a monitoring incident. Select the same kind as the incident.
+      oneOf:
+        - $ref: '#/components/schemas/MonitoringResultRetest'
+        - $ref: '#/components/schemas/MonitoringMeanRateRetest'
+        - $ref: '#/components/schemas/MonitoringQualityRetest'
+        - $ref: '#/components/schemas/MonitoringCoverageRetest'
+    MonitoringResultRetest:
+      type: object
+      additionalProperties: false
+      required: [kind, resultId]
+      properties:
+        kind:
+          type: string
+          enum: [displacement_3d, image_screening, data_age]
+        resultId:
+          $ref: '#/components/schemas/MonitoringRetestRecordId'
+    MonitoringMeanRateRetest:
+      type: object
+      additionalProperties: false
+      required: [kind, fromResultId, toResultId]
+      properties:
+        kind:
+          type: string
+          enum: [mean_rate]
+        fromResultId:
+          $ref: '#/components/schemas/MonitoringRetestRecordId'
+        toResultId:
+          $ref: '#/components/schemas/MonitoringRetestRecordId'
+          description: Must differ from fromResultId.
+    MonitoringQualityRetest:
+      type: object
+      additionalProperties: false
+      required: [kind, runId]
+      properties:
+        kind:
+          type: string
+          enum: [quality_anomaly]
+        runId:
+          $ref: '#/components/schemas/MonitoringRetestRecordId'
+    MonitoringCoverageRetest:
+      type: object
+      additionalProperties: false
+      required: [kind, occurrenceId]
+      properties:
+        kind:
+          type: string
+          enum: [coverage_gap]
+        occurrenceId:
+          $ref: '#/components/schemas/MonitoringRetestRecordId'
+    MonitoringRetestRecordId:
+      type: string
+      description: Record ID without surrounding whitespace.
+      minLength: 1
+      maxLength: 191
+      pattern: '^\S(?:[\s\S]*\S)?$'
     IncidentDispositionResponse:
       type: object
       required:
@@ -2128,7 +2215,7 @@ components:
           type: string
     ClosedLoopDispatchRequest:
       type: object
-      description: 提交空对象；当前接口不使用请求体中的字段。
+      description: "Send an empty object. Dispatch uses the incident policy."
       additionalProperties: false
     ClosedLoopDispatchResponse:
       type: object
@@ -2221,11 +2308,11 @@ components:
             unread:
               type: integer
               minimum: 0
-              description: 当前用户全部消息的未读数量，不受列表筛选限制。
+              description: "Unread messages in the full inbox, independent of list filters."
             total:
               type: integer
               minimum: 0
-              description: 当前用户全部消息数量，不受列表筛选限制。
+              description: "Total messages in the full inbox, independent of list filters."
             pagination:
               $ref: '#/components/schemas/RadixPagination'
     MessageReadResponse:
@@ -2241,7 +2328,7 @@ components:
             count:
               type: integer
               minimum: 0
-              description: 本次实际标记已读的消息数量。
+              description: "Number of messages changed by this request."
     IncidentStatsDimension:
       type: object
       properties:
@@ -2418,7 +2505,7 @@ components:
       properties:
         id:
           type: integer
-          description: Radix 内部数值 ID；外部引用必须使用 documentId。
+          description: "Internal Radix numeric ID. Use documentId for external references."
         documentId:
           type: string
         createdAt:
@@ -2428,7 +2515,7 @@ components:
           type: string
           format: date-time
       additionalProperties: true
-      description: 资源记录基类；外部引用必须使用 documentId。
+      description: "Base resource record. Use documentId for external references."
     RelationRecord:
       type: object
       required: [documentId]
@@ -2442,7 +2529,7 @@ components:
         name:
           type: string
       additionalProperties: true
-      description: 仅在显式 populate 对应关系字段时返回。
+      description: "Present when the relation is explicitly populated."
     DeviceRecord:
       allOf:
         - $ref: '#/components/schemas/RadixRecord'
@@ -2455,7 +2542,7 @@ components:
               type: string
             deviceType:
               type: string
-              description: 设备类型标识；客户端必须允许平台返回新增类型。
+              description: "Device type identifier. Additional values may appear."
             model:
               type: [string, 'null']
             manufacturer:
@@ -2547,11 +2634,11 @@ components:
               format: date-time
             fileUrl:
               type: string
-              description: 资源地址；调用方不应假定其为永久公开 URL。
+              description: "Resource URL. Its visibility and lifetime may vary."
             fileSize:
               type: string
               pattern: '^\d+$'
-              description: 文件字节数。Radix bigint 以十进制字符串传输。
+              description: "File size in bytes. Radix encodes bigint as a decimal string."
             checksum:
               type: [string, 'null']
             state:
@@ -2598,7 +2685,7 @@ components:
               type: [string, 'null']
             ruleId:
               type: string
-              description: 规则业务 ID；不是 rule 关系的 documentId。
+              description: "Business identifier of the rule."
             ruleCode:
               type: [string, 'null']
             ruleName:
@@ -2654,34 +2741,34 @@ components:
             assignedAt:
               type: [string, 'null']
               format: date-time
-              description: 人工复核领取时间
+              description: "Time when a reviewer claimed the hit."
             reviewPayload:
-              description: 人工复核补充负载；JSON 结构由生产者定义。
+              description: "Additional review data. The producer defines its JSON structure."
             cooldownKey:
               type: [string, 'null']
-              description: 去抖/合并分组键
+              description: "Key used to debounce or group hits."
             primaryIncident:
               $ref: '#/components/schemas/RelationRecord'
-              description: 以该命中作为主命中的事件
+              description: "Incident that uses this hit as its primary hit."
             relatedIncidents:
               type: array
               items:
                 $ref: '#/components/schemas/RelationRecord'
-              description: 包含该命中的合并事件
+              description: "Incidents that include this hit as a merged hit."
             reviewedBy:
               $ref: '#/components/schemas/RelationRecord'
-              description: 人工复核人
+              description: "User who reviewed the hit."
             assignedReviewer:
               $ref: '#/components/schemas/RelationRecord'
-              description: 人工复核领取人
+              description: "User who claimed the hit for review."
             deduplicationDecision:
               type: [object, 'null']
               additionalProperties: true
-              description: 创建 canonical RuleHit 的去重决策审计
+              description: "Audit record of the deduplication decision for the canonical rule hit."
           additionalProperties: true
     RuleHitEvidenceRecord:
       type: object
-      description: 规则命中的展示证据；来源关系仅在显式深层 populate 后返回。
+      description: "Evidence for a rule hit. Use nested populate for source relations."
       required: [code, emissionKey, sourceKind]
       properties:
         id:
@@ -2716,13 +2803,13 @@ components:
           type: [string, 'null']
           format: date-time
         timeRange:
-          description: JSON 负载；结构由生产者定义。
+          description: "JSON payload whose structure is defined by the producer."
         location:
-          description: JSON 负载；结构由生产者定义。
+          description: "JSON payload whose structure is defined by the producer."
         frameRef:
-          description: JSON 负载；结构由生产者定义。
+          description: "JSON payload whose structure is defined by the producer."
         mediaRef:
-          description: JSON 负载；结构由生产者定义。
+          description: "JSON payload whose structure is defined by the producer."
         overlaySvg:
           type: [string, 'null']
         summary:
@@ -2839,7 +2926,7 @@ components:
         downloadUrl:
           type: [string, 'null']
           format: uri
-          description: Phoenix 签发的短期 URL，不应暴露对象存储内部地址。
+          description: "Short-lived download URL issued by Phoenix."
         capturedAt:
           type: [string, 'null']
           format: date-time
@@ -2927,7 +3014,7 @@ components:
         data:
           type: object
           additionalProperties: true
-          description: 事件类型对应的 JSON 对象载荷。
+          description: "JSON payload specific to the event type."
     ErrorResponse:
       oneOf:
         - $ref: '#/components/schemas/PhoenixErrorResponse'
@@ -2935,9 +3022,10 @@ components:
         - $ref: '#/components/schemas/AnnexErrorResponse'
         - $ref: '#/components/schemas/CruxErrorResponse'
         - $ref: '#/components/schemas/CruxValidationErrorResponse'
-      description: >
-        Phoenix 自身错误通常使用字符串 error；上游资源错误保留结构化错误对象；
-        Annex 适配层可使用带 code 和 requestId 的结构化错误；Crux 工作流错误使用 statusCode、message 和 error。
+      description: >-
+        Phoenix generally returns a string error. Upstream resource errors retain their structure. Annex
+        adapter errors may include code and requestId. Crux workflow errors include statusCode, message,
+        and error.
     CruxErrorResponse:
       type: object
       required: [statusCode, message]
@@ -2948,7 +3036,7 @@ components:
           type: string
         error:
           type: string
-      description: Crux 工作流的 NestJS 错误响应。
+      description: "Crux workflow error returned by NestJS."
     CruxValidationErrorResponse:
       type: object
       required: [statusCode, message]
@@ -2962,7 +3050,7 @@ components:
             type: string
         error:
           type: string
-      description: Crux DTO 校验错误响应，message 包含各字段的校验错误。
+      description: "Crux DTO validation error. Message entries describe invalid fields."
     PhoenixErrorResponse:
       type: object
       required: [error]
@@ -2977,7 +3065,7 @@ components:
           type: object
           nullable: true
           additionalProperties: true
-          description: 上游资源错误响应中固定为 null。
+          description: "Always null in upstream resource error responses."
         error:
           type: object
           required: [status, name, message]
