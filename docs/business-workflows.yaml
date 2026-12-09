@@ -1,0 +1,52 @@
+# Product navigation follows Remix marketing product-directory groups.
+# Values are existing Phoenix selectors. Each selector has one primary workflow.
+operations:
+  lingmind-media-device-operations:
+    - devices
+    - device-configuration
+    - media
+  lingmind-mission-wayline-operations:
+    - missions-and-waylines
+    - wayline-management
+    - camera-calibration
+data-assets:
+  lingmind-spatial-assets:
+    - spatial-assets
+    - spatial-editing
+  lingmind-data-assets:
+    - raw-data
+    - raw-note-editing
+    - raw-data-export
+    - aerial-video-upload
+    - point-cloud-upload
+    - data-products
+    - data-processing
+    - reconstruction
+    - scheduling
+    - schedule-execution
+  lingmind-displacement-monitoring:
+    - monitoring-setup
+    - displacement-monitoring
+    - displacement-calculation
+    - displacement-review
+intelligent-analysis:
+  lingmind-ai-inspection:
+    - ai-runtime
+    - ai-configuration
+    - ai-review
+    - ai-incidents
+  lingmind-model-production:
+    - model-collection
+    - model-filtering
+    - model-datasets
+    - model-annotation
+    - dataset-versioning
+    - model-training
+    - model-evaluation
+    - model-registry
+  lingmind-operational-response:
+    - events
+    - reports
+collaboration-governance:
+  lingmind-project-governance:
+    - organization

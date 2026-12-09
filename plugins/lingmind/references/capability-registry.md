@@ -1,15 +1,8 @@
-# Discover business tasks
+# Select and use the current task tools
 
-Reuse the verified connection. Start with the tools already exposed to the current task by the host. If the needed tool is absent and the host exposes discovery, search by the business outcome and follow cursors only until the task is found or discovery is exhausted.
-
-Use the selected tool's input and output schemas. Reuse facts returned together, such as a record identity and current state. After a write, read back only when the response is a receipt, does not establish the final state, or the workflow calls for a separate verification. Respect the declared scope, pagination, concurrency, and idempotency behavior.
-
-Invoke the discovered name directly with the declared arguments. If the host lacks a task tool, record the missing capability and affected workflow. If a selected environment declines a published tool, retain that environment and report its response. A permission denial or an empty result is a separate outcome.
-
-| Request | Use the published operations in this order when available |
-| --- | --- |
-| Find and inspect an event | `events_search`, then `events_get` if the search result lacks requested evidence. With an ID, start at detail. |
-| Read the AI review queue | `rule_hits_list_review_queue` with a bounded page. Claim only if requested. Read the selected hit before submitting a verdict. |
-| Generate a report or export | Submit, retain the business ID, check its status, and download after success. An existing ID skips submission. |
-| Seal a dataset version | Read its current state and revision, confirm the exact version, and call its seal operation with the declared ETag. Retain the resulting version for training. |
-| Calculate and publish displacement | Read measurement readiness, start the run once, then read its result. Publish only the reviewed result with the required identifiers and confirmation. |
+1. Reuse the verified [environment and account](environment-context.md) and [project scope](project-context.md). Use the selected host connection throughout the task.
+2. Start with the host's available tools. For a domain tool, use `read` for queries, `write` for record or configuration edits, and `execute` for jobs, device operations, or lifecycle transitions. Pick the action from the published enum. When arguments or approval requirements are unclear, call `business_action_read` with the domain tool and the selected action. Call the domain tool with `{action, input, envCode?}` and reuse the contract for repeated calls. Direct Phoenix connections publish native task tools with their schemas.
+   When the host supports discovery, look for the specific action and stop when found. Discovery can only reveal actions published for the selected connection. A Skill cannot change that connection's publication settings.
+3. Use search to locate an unknown ID, detail when an ID is known, and statistics or the smallest page with a total for counts. Apply only necessary filters and time bounds. For an authorized all-project aggregate, report incomplete coverage explicitly. Read the declared result shape from `structuredContent`, including `value` only when declared.
+4. Keep stable IDs and reuse results that already prove the requested state. If a write returns only a receipt, follow the [job rules](async-jobs.md) or read the affected record. Use the [action rules](safe-actions.md) where the workflow requires confirmation.
+5. Distinguish an unpublished tool, a host publication limit, an authorization denial, an empty result, and a provider error. Keep the exact failure and owner code when returned. Explain which step can or cannot run on this connection. Use another connection only when the user selects it explicitly. Follow [capability feedback](capability-feedback.md) when useful.

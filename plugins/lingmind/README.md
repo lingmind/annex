@@ -30,19 +30,13 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 
 ## Skills
 
-- `lingmind-setup`：通过当前宿主支持的流程连接并授权业务环境。
-- `lingmind-operations-expert`：“凌析”运营入口，将请求路由到对应业务 Skill。
+单域请求直接进入对应领域。跨域请求或运营总览由[凌析](skills/lingmind-operations-expert/SKILL.md)按交付目标路由。
 
-- `lingmind-environment-context`：选择、核验和切换业务环境。
-- `lingmind-project-context`：选择和核验当前项目。
-- `lingmind-business-query`：按任务和授权范围查询业务记录。
-- `lingmind-business-write`：执行普通写操作和安全重试。
-- `lingmind-model-production`：在 AI 平台推进模型任务，逐张核对和修正检测框，交付训练与评估结果。
-- `lingmind-async-job`：提交并跟踪异步任务。
-- `lingmind-business-confirmation`：核实目标及影响，按正式业务流程确认并回读结果。
-- `lingmind-mission-wayline-operations`：理解任务与航线概念并编排运行时能力。
-- `lingmind-media-device-operations`：理解媒体与设备概念并编排运行时能力。
-- `lingmind-daily-report-renderer`：查询已授权业务事实并生成无人机或摄像头日报图片。
+| 场景 | Skill |
+| --- | --- |
+| 运营总览与现场作业 | [设备与媒体](skills/lingmind-media-device-operations/SKILL.md) · [航线与任务](skills/lingmind-mission-wayline-operations/SKILL.md) |
+| 巡检数据资产 | [空间管理](skills/lingmind-spatial-assets/SKILL.md) · [数据资产与处理](skills/lingmind-data-assets/SKILL.md) · [位移监测](skills/lingmind-displacement-monitoring/SKILL.md) |
+| AI 巡检与运营闭环 | [AI 巡检](skills/lingmind-ai-inspection/SKILL.md) · [模型生产](skills/lingmind-model-production/SKILL.md) · [告警与报告](skills/lingmind-operational-response/SKILL.md) |
+| 多端协同与项目治理 | [项目治理](skills/lingmind-project-governance/SKILL.md) |
 
-通用规则见 [CapabilityRegistry 使用规则](references/capability-registry.md)、
-[上下文规则](references/environment-context.md) 和 [安全动作规则](references/safe-actions.md)。
+[授权接入](skills/lingmind-setup/SKILL.md)、[连接切换](skills/lingmind-environment-context/SKILL.md)和[本地日报图片](skills/lingmind-daily-report-renderer/SKILL.md)只在对应请求中使用。各领域共用[工具与调用规则](references/capability-registry.md)。工程侧可复查[业务覆盖与宿主发布审计](../../docs/business-tool-catalog.md)。

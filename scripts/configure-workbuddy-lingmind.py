@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -18,6 +19,29 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 ENVIRONMENT_CODE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 ENVIRONMENT_SKILL_MARKER = "<!-- LINGMIND_CONFIGURED_ENVIRONMENTS -->"
+# Earlier WorkBuddy installers did not record which Skill files they managed.
+# Match only the published 1.7.0 and 1.5.3 files so local edits survive.
+RETIRED_SKILL_DIGESTS = {
+    "lingmind-async-job": {
+        "a82d3c634d5b8e6d7a5a0683676710cffee6b538728d74a8edff929d92c22729",
+        "15d3d99781e42fe8a6b1a55ecda4ade0878c60f77b018b8516f68ae9612e815f",
+    },
+    "lingmind-business-confirmation": {
+        "da87a63200bd88cb6b3a4cb7e17597a22a8b8996b660a99f5662bba58bdf8890",
+    },
+    "lingmind-business-query": {
+        "195b42f89b204ac1727e6d819b1d5b171e8e57cdf4bf385f9ac3dda78add54e4",
+        "78470aa64c9106f0942aceb005b881cdc00a233423fdfc9acbeff39cd2ae9144",
+    },
+    "lingmind-business-write": {
+        "1aed82cfaf5a8d1995cb733d3e115eecf3d470c218a578c42622ffc8726786f6",
+        "075007b75d7b75c476c6d74a47fbef68eaea81c474276c67dc8c693fffe83a2e",
+    },
+    "lingmind-project-context": {
+        "25729a74cedb5dab5691b570c1a9bc59a8ce5e5510e50dfabe5c81c730fb4faf",
+        "0bb47d8dc4c00b6c4e3b9b45655684641086aaa1785a8fdb63b9c42687c03332",
+    },
+}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -215,6 +239,16 @@ def installed_environment_context(environment_codes: list[str], default: str) ->
     )
 
 
+def retire_published_skill_entries(source_skills: Path, skills_target: Path) -> None:
+    for name, digests in RETIRED_SKILL_DIGESTS.items():
+        directory = skills_target / name
+        entry = directory / "SKILL.md"
+        if (source_skills / name).exists() or directory.is_symlink() or entry.is_symlink() or not entry.is_file():
+            continue
+        if hashlib.sha256(entry.read_bytes()).hexdigest() in digests:
+            entry.unlink()
+
+
 def install(
     source: Path,
     workbuddy_home: Path,
@@ -275,6 +309,7 @@ def install(
     for code, url in connections.items():
         servers[f"lingmind-{code}"] = {"type": "http", "url": url}
     write_json(mcp_path, mcp)
+    retire_published_skill_entries(source_skills, skills_target)
 
 
 def main() -> int:

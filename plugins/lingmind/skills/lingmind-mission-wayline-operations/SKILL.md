@@ -1,12 +1,13 @@
 ---
 name: lingmind-mission-wayline-operations
-description: Find flight missions, read recorded evidence, and generate, edit, or simulate a LingMind wayline.
+description: 在 LingMind 查巡检任务、航迹和回放，生成、修改、合并、仿真航线，或核实即时任务下发和周期执行能力。
 ---
 
-# Work with missions and waylines
+# 航线与任务
 
-- Past flight: use its mission ID, or search by the requested device, project, and time window. Read replay only for evidence the record does not provide.
-- Route planning: use the published preview, generate, edit, or simulation tool matching the task. Use a saved wayline ID for readback. Keep takeoff safety height, return-to-home height, and waypoint altitude distinct. Follow the tool's units and altitude reference.
-- Field execution: check whether the active release publishes the exact action. Verify the target, state, and [prerequisites](../../references/safe-actions.md), then obtain the host's confirmation. Read the actual receipt and persisted state before any retry.
+沿用[已核实的连接和项目](../../references/capability-registry.md)。航线 ID 指向可复用的规划资产，任务 ID 指向实际执行记录。
 
-Reuse the verified environment and project. If the selected release lacks a needed operation, report that operation. See [sensitive input handling](../../references/sensitive-input-boundary.md) for device or media inputs.
+- 查任务时按目标设备、项目及时间定位。需要飞行轨迹或关联媒体才读回放。记录中的执行状态与设备此刻的状态分别读取。
+- 生成航线前核对线路、区域、地标或机位及操作所需的相机标定。已知规划 ID 时直接读取。更新航点、合并、重合并和再生成使用当前航线契约；仿真后回读产物和限制。仿真成功仅证明规划阶段。
+- 查询周期任务时先区分飞行计划与数据处理计划。以正式业务对象和发布契约判断 `schedules_*` 所属流程，不把数据处理调度当作飞行下发。
+- 即时飞行先核对航线、机巢和就绪状态。用 `data_write/schedules_create` 保存禁用的单次计划，目标类型为 `vertex_wayline`，参数使用实际航线和机巢 ID。按[确认规则](../../references/safe-actions.md)确认，再用 `flight_execute/missions_dispatch` 提交该计划。保存执行与飞行 ID，沿调度执行和任务查询跟踪。遇到超时先查询既有执行，重复调用使用同一计划。暂停和返航仅使用当前发布且获授权的对应动作。

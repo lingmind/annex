@@ -74,8 +74,7 @@ Use this schema for a camera operations daily report.
   - `resolved_time` / `recovered_at` / `handled_at`: optional recovery or handled time.
   - `offline_duration_seconds`: optional cumulative offline duration for this camera; live builder fills this automatically.
   - `status`: optional metadata; it is not displayed in the bottom list.
-- Use `lingmind-business-query` with the selected environment and project context for live LingMind
-  facts. Keep current/unrecovered offline alerts in `departments[].incidents` and write collapsed
+- Use the published device and alert reads with the selected environment and project for live LingMind facts. Keep current/unrecovered offline alerts in `departments[].incidents` and write collapsed
   past-day unique cameras to `past_day_offline_cameras`.
 - Collapse repeated past-day offline alerts by stable camera identity. One camera that was offline
   multiple times in the window appears once, under its branch/department, with clipped durations summed.

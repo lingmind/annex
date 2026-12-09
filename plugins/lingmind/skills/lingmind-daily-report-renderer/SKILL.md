@@ -12,8 +12,8 @@ into an image.
 ## Context and data
 
 1. Verify the business environment with `lingmind-environment-context`.
-2. Resolve one project or an explicitly requested all-project read set with `lingmind-project-context`.
-3. Use `lingmind-business-query` and runtime capability discovery for the required report facts.
+2. Resolve one project or an explicitly requested all-project read set using the [project rules](../../references/project-context.md).
+3. Use the published tools for equipment, missions and alerts under the [task tool rules](../../references/capability-registry.md).
 4. Keep the query window, project identity, pagination completeness, and returned timestamps with the
    report input. If a required statistic or alert capability is absent, report the contract gap and
    stop; do not use a local API helper, direct REST, shell, database, or Operator tool to reconstruct it.

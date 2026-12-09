@@ -1,14 +1,7 @@
 # Business action safety
 
-## Direct writes
+Require a user-requested action and a verified environment, project and target. Read current state when the owner needs a revision or when business safety depends on it. Supply only fields accepted by the runtime schema. Use a stable idempotency key for the same logical request when the tool declares one.
 
-- Require an explicit user request and an unambiguous environment and target. Apply
-  [project context](project-context.md) for target-ID addressing or explicit/default user project selection.
-- Read current state first when the runtime schema or description requires a version value.
-- Generate an idempotency key only when the input schema declares one. Reuse it solely for the same logical request.
-- Send only fields accepted by the runtime schema; never add credentials, URLs, paths, manifests or commands.
-- Let the owner interpret business fields, validate object ownership and determine success.
+When confirmation is required, present the actual environment, objects, current state, proposed change and impact. Use a host approval that shows and records that exact action, otherwise obtain the needed confirmation in chat. Generic host access is insufficient. Recheck mutable preconditions. A material change to the target, revision or effect needs renewed confirmation.
 
-## Confirmed actions
-
-For Agent-callable changes, present the current objects, intended change and impact in chat. Obtain confirmation for that exact scope. Re-read mutable state and supply native revision checks where supported. Submit the owner's normal operation as the current user and verify the resulting business state. For interrupted delivery, read the target before retrying. For console-confirmed field operations, the operator acts in the console and the Agent checks the existing operation log and the device state.
+For console-confirmed physical actions, the operator acts in the console. Inspect the ordinary operation log and device state and report protocol acknowledgement separately from the observed outcome. For an interrupted action or stale revision, reconcile existing state before retrying. Return the actual business outcome for each target.

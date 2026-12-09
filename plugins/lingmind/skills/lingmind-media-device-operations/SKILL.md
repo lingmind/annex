@@ -1,12 +1,13 @@
 ---
 name: lingmind-media-device-operations
-description: Check live stream or robot state, find recorded footage, and open or close a playback session.
+description: 管理 LingMind 无人机、机场、摄像机、NVR 和物联设备，查询运行状态、链路与录像，启动播放或按已发布能力执行现场控制。
 ---
 
-# Check devices or play recordings
+# 设备与媒体
 
-- Live state: use the known stream ID or robot ID and read the matching runtime status. Request a frame only when needed. Resolve the device or stream only if its ID is missing.
-- Recordings: query the selected stream over the requested time window. Open a session for the selected recording only when playback is requested. Retain its ID for stop and its expiry for handoff.
-- Device commands: verify the task is published, its target and required state, and obtain the confirmation described in [business action safety](../../references/safe-actions.md). Treat command acceptance, acknowledgement, and physical outcome as separate evidence. Read back before retrying uncertain delivery.
+使用[工具与调用规则](../../references/capability-registry.md)建立本次连接。已知 ID 时直接读取所需事实。
 
-Reuse the selected connection and project. Pass only declared arguments. The owner resolves managed credentials, and returned playback links may be temporary.
+- 设备档案用设备查询或详情。在线状态、机器人或无人机运行状态、LED、网络质量、NVR 通道和 PTZ 状态使用对应运行读取。保存的设备归属、流配置与实时可用性各有独立证据。
+- 查录像先确定流与时间窗口，用录像列表返回的记录启动播放。已知播放会话时直接按会话停止。区分可播放地址、原始媒体下载与现场直播。
+- 修改设备或流之前核对边缘归属和契约要求的现有字段。连接密钥与设备凭据遵循[敏感输入规则](../../references/sensitive-input-boundary.md)。
+- 现场控制先检查是否发布该物理动作，再核对设备、实时状态和执行条件，按[确认规则](../../references/safe-actions.md)办理。命令受理、设备回执、现场结果分别验证。工具仅提供状态时，可以据此完成检查并报告控制入口缺失。
