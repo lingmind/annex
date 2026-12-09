@@ -1,20 +1,12 @@
 ---
 name: lingmind-media-device-operations
-description: Inspect stream and robot status, find recorded footage and manage authorized media playback using the selected project and device.
+description: Check live stream or robot state, find recorded footage, and open or close a playback session.
 ---
 
-# LingMind media and device operations
+# Check devices or play recordings
 
-Verify the environment with `lingmind-environment-context`, then apply `lingmind-project-context` and read the concrete device,
-stream, capability, runtime state, and current version on that same connection before an operation. Use
-[business action safety](../../references/safe-actions.md) for direct writes and chat-confirmed operations.
+- Live state: use the known stream ID or robot ID and read the matching runtime status. Request a frame only when needed. Resolve the device or stream only if its ID is missing.
+- Recordings: query the selected stream over the requested time window. Open a session for the selected recording only when playback is requested. Retain its ID for stop and its expiry for handoff.
+- Device commands: verify the task is published, its target and required state, and obtain the confirmation described in [business action safety](../../references/safe-actions.md). Treat command acceptance, acknowledgement, and physical outcome as separate evidence. Read back before retrying uncertain delivery.
 
-## Workflow
-
-1. Identify the device and stream using project records. For a live question, read stream runtime status or the robot cockpit snapshot according to the user’s request.
-2. For recorded footage, query the stream and time interval. Open a playback session only for the selected recording. Keep its identifier so the caller can close the session.
-3. For a requested device command, first check whether the release publishes that task and whether the component allows it on this object. Report unavailable tasks explicitly. For an authorized operation, distinguish command acceptance, device acknowledgement and physical observation. Read back the resulting state before retrying an uncertain delivery.
-
-Never submit a token, credential, connection URL, local or remote path, manifest, environment variable, shell command,
-or arbitrary transport payload. The server resolves routing and managed credentials. Treat returned locations
-according to their owner-declared lifetime and result semantics.
+Reuse the selected connection and project. Pass only declared arguments. The owner resolves managed credentials, and returned playback links may be temporary.

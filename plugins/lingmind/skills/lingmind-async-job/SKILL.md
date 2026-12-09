@@ -1,23 +1,14 @@
 ---
 name: lingmind-async-job
-description: Submit a published processing or reconstruction task, track its persisted run, and verify its terminal result.
+description: Start, resume, or check LingMind reports, data exports, calculations, and processing runs, then retrieve their outputs.
 ---
 
-# LingMind asynchronous job
+# Track an asynchronous business job
 
-Read [asynchronous job rules](../../references/async-jobs.md), verify the environment with
-`lingmind-environment-context`, and apply `lingmind-project-context` on that same connection.
-Use a supplied job ID without project filtering; use the explicit or default user project for a new submission.
+For an existing job ID, start with its declared status tool. For a new job, resolve only required inputs, submit once with the declared request key when supported, and retain the returned business ID.
 
-## Workflow
+- Reports: generate once, check the report details and status by its ID, then request the file when generated.
+- Raw data exports: retain the export job ID, check that job, then request its archive after success.
+- Calculations, processing, and scheduled runs: use the returned run or record ID and the owner's status and result tools.
 
-1. Discover the required job inputs with owner-declared read tools.
-2. Validate the stable inputs and bounds declared by the submission schema.
-3. Submit with an idempotency key only when declared, and capture the returned job identity.
-4. Resolve interrupted delivery using the owner-declared idempotency or status contract.
-5. Poll the declared status tool with a bounded cadence until terminal state or the requested timeout.
-6. Report submission, progress, terminal result, and safe error details separately.
-
-Stopping a running job is another explicit action with its own authorization and schema.
-Never treat an accepted submission, a successful transport response, or a durable operation record as proof that the
-business job completed successfully.
+Reuse the same connection and scope. If the first response already proves success, retrieve the output directly. Otherwise follow server retry guidance, poll with bounded backoff, and stop on a terminal state or the requested deadline. If still running, return the ID and last verified state. After a timeout or unclear submission, recover by status or the same request key. Cancellation requires its own request. See [job rules](../../references/async-jobs.md) for recovery.

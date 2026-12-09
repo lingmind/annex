@@ -1,12 +1,14 @@
 ---
 name: lingmind-environment-context
-description: Select, verify, and switch the exact LingMind business environment when a request names an environment or multiple Phoenix MCP connections are available.
+description: Select or switch a LingMind connection when the request names an environment, account, or connection.
 ---
 
-# LingMind environment context
+# Select a LingMind connection
 
 <!-- LINGMIND_CONFIGURED_ENVIRONMENTS -->
 
-Select the current user's authenticated connection for the requested environment using the [environment selection rules](../../references/environment-context.md). Keep the same host account for discovery, reads and writes. Two connections with the same display name can represent different users; retain the selected account ID through the workflow.
+Reuse the verified environment and account throughout the current workflow. Verify again after a switch, reauthorization, or conflicting identity evidence.
 
-Discover the task tools published by the registered Connect. Use the connection profile to verify the environment and the owner's authenticated identity read when the username matters. A successful owner read verifies access to the returned object. For project selection use `lingmind-project-context`. For a new account use `lingmind-setup`.
+Match an explicit environment against the current user's connected accounts. With no selector, use the sole connection. Ask for the exact choice only when it remains ambiguous. For Connect, use the connection profile to verify the environment. Read the authenticated identity only when the username matters. For direct Phoenix, verify the authenticated resource binding.
+
+For ambiguous connections, missing credentials, or identity mismatches, follow the [selection rules](../../references/environment-context.md). Use `lingmind-setup` to connect an account. Never substitute another account after an access denial.

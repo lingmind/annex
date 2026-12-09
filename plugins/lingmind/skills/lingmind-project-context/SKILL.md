@@ -1,22 +1,13 @@
 ---
 name: lingmind-project-context
-description: Apply explicit or default user project context, or address a LingMind record directly by ID, after verifying the environment.
+description: Resolve project scope for LingMind reads and writes, including ID lookups, the user default, and explicit cross-project queries.
 ---
 
-# LingMind project context
+# Select project scope
 
-Verify the connection with `lingmind-environment-context`, then apply
-[project context](../../references/project-context.md) to the selected capability. The public facade
-has no `projects_list` or `project_context_set` tool.
+- Use the exact project already named and verified in this workflow. If a tool requires its document ID, reuse the earlier result or resolve the project once.
+- With a record ID, use the detail tool directly. Omit optional project parameters unless the user explicitly scoped the request. If a project parameter is required, use the known owner, explicit project, or authenticated default as allowed by the tool. Ask only if the required project is unresolved.
+- With neither a project nor a record ID, use the user's default. Let the server resolve it when the selector is optional.
+- For an explicit all-project read, enumerate accessible projects once, follow the cursors, and query only that set. Preserve each project's outcome.
 
-- When a data ID identifies the target record, use that ID directly without adding `projectId`, `projectCode`, or
-  project filters. Do not ask which project owns it; the backend resolves ownership and enforces permissions.
-- Otherwise, use an explicitly requested accessible project. If no project is specified, use the logged-in user's
-  default project; multiple accessible projects alone are not a reason to ask the user to choose.
-- When a read request explicitly says all, every, or each accessible project, use the complete accessible project
-  set returned by the owner’s project read. Follow pagination.
-- Follow the runtime input schema. If it requires a project for an ID lookup or cannot resolve the user default,
-  report that concrete contract gap rather than inventing a project or silently searching every project.
-
-Keep every call on the verified environment. Project defaults and record IDs do not expand permissions; report
-permission errors without retrying another project or connection.
+Keep the same verified connection. Treat permission denial as final for that request scope. See [project context](../../references/project-context.md) for ambiguous names, related IDs, and default-project errors.
