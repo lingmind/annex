@@ -3,12 +3,16 @@
 ## 三个层次
 
 1. **产品导航**用于理解需求。采用 Remix marketing 产品目录的四组导航，并使用 Notion 知识库发布包中的业务术语。知识库中的数据处理、证据复核、事件处置、角色授权等页面提供业务边界。移动端和运营总览是入口，位移是跨空间和数据的专项流程。
-2. **业务 Skill**按用户要交付的结果组织。九个 Skill 覆盖当前 37 个 Phoenix 工具声明分组，映射见 [业务流程清单](business-workflows.yaml)。共用的连接、项目、读取、写入与确认规则按需引用。
+2. **业务 Skill**按用户要交付的结果组织。十个 Skill 覆盖当前 38 个 Phoenix 工具声明分组，映射见 [业务流程清单](business-workflows.yaml)。共用的连接、项目、读取、写入与确认规则按需引用。
 3. **发布与任务选择**先按连接策略选择业务动作，再按业务域和 `read`、`write`、`execute` 聚合。现有 `catalog_domains` 是 OAuth 客户端可选的发布限制，Phoenix 分组仍可用于组合流程范围。单个动作的正式参数和结果按需读取。Skill、发布范围和用户权限各自独立。
 
 依据为 Remix marketing 的 `content/data/product-directory.json`、`content/data/product-domains.json`、知识库当前归档 `content/notion-archive/current.json` 指向的发布包，以及 Phoenix 声明和 Apex Connect 配置。
 
-## 180 已部署版本的发布范围
+## 建模领域与数据领域
+
+全量视图中，`data` 负责原始数据、航拍视频、通用处理和调度。`photogrammetry` 负责点云上传、建模、运行诊断与成果查询。算法模型训练和评估沿用 `model`。按动作所在的领域调用，不能向两个入口提交同一个任务。
+
+## 180 历史版本的发布范围
 
 按 Connect `2.2-b172` 的 `lingmind-cloud` 发布配置核算。Phoenix 有 **217** 个业务工具。ChatGPT Work 发布 **81** 个业务工具，另加 Connect 独有的 `connection_profile_get`，合计 **82**。因此有 **136** 个业务工具在该 ChatGPT 连接的名单之外。DSH 对应客户端不配置名单，通过 Connect 可发现 **218** 项，其中也包含连接资料。实际调用还受环境发布版本和业务权限约束。
 
