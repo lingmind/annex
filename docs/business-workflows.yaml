@@ -3,11 +3,10 @@
 operations:
   lingmind-media-device-operations:
     - devices
-    - device-configuration
-    - media
+    - streams
   lingmind-mission-wayline-operations:
-    - missions-and-waylines
-    - wayline-management
+    - missions
+    - waylines
     - camera-calibration
 data-assets:
   lingmind-spatial-assets:
@@ -18,10 +17,10 @@ data-assets:
     - raw-note-editing
     - raw-data-export
     - aerial-video-upload
-    - point-cloud-upload
     - data-products
     - data-processing
     - reconstruction
+    - photogrammetry
     - scheduling
     - schedule-execution
   lingmind-displacement-monitoring:
@@ -50,3 +49,4 @@ intelligent-analysis:
 collaboration-governance:
   lingmind-project-governance:
     - organization
+    - audit-logs
