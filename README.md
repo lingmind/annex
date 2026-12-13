@@ -41,6 +41,8 @@ npx --yes --package=github:lingmind/annex#v1.5.3 lingmind-agent --agent workbudd
 
 ## 维护与发布
 
+面向 Agent 设计：新增或变更用户可操作的业务流程时，同步检视已注册 Agent 插件的能力。将环境、项目、对象标识、权限、变更影响和结果回读纳入接口验收；破坏性操作必须支持先查范围和冲突，不能用网页替代缺失的 Agent 动作。发布前通过实际插件入口验证发现、调用和回读；暂不开放的动作记录原因与待补项，不把网页已实现当作 Agent 已交付。
+
 `plugins/` 是共享内容唯一来源，`plugins/release.json` 是所有 manifest 的版本来源。
 根 npm 包同时提供 GitHub 安装命令和 DSH 原生 bundle，复用相同 Skills 和 OAuth 助手。
 
