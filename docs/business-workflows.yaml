@@ -19,10 +19,12 @@ data-assets:
     - aerial-video-upload
     - data-products
     - data-processing
-    - reconstruction
-    - photogrammetry
     - scheduling
     - schedule-execution
+  lingmind-photogrammetry:
+    - reconstruction
+    - photogrammetry
+    - photogrammetry-products
   lingmind-displacement-monitoring:
     - monitoring-setup
     - displacement-monitoring

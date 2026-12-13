@@ -12,7 +12,8 @@ description: 作为凌析处理需要跨多个 LingMind 业务域的巡检请求
 | 设备接入、运行状态、直播、录像、现场控制 | [设备与媒体](../lingmind-media-device-operations/SKILL.md) | `field` |
 | 航线生成与仿真、任务、飞行回放、下发 | [航线与任务](../lingmind-mission-wayline-operations/SKILL.md) | `flight` |
 | 线路、区域、地标、机位和时空关联 | [空间管理](../lingmind-spatial-assets/SKILL.md) | `spatial` |
-| 原始数据、导入导出、处理运行、测绘成果 | [数据资产与处理](../lingmind-data-assets/SKILL.md) | `data` |
+| 原始数据、航拍视频、处理运行、调度 | [数据资产与处理](../lingmind-data-assets/SKILL.md) | `data` |
+| 点云上传、建模运行、诊断和测绘成果 | [摄影测量与建模](../lingmind-photogrammetry/SKILL.md) | `photogrammetry` |
 | 测区、控制网、位移计算、审核发布 | [位移监测](../lingmind-displacement-monitoring/SKILL.md) | `displacement` |
 | 巡检规则、推理配置、证据复核和 AI 事件处置 | [AI 巡检](../lingmind-ai-inspection/SKILL.md) | `inspection` |
 | 样本、数据集、标注、封版、训练和评估 | [模型生产](../lingmind-model-production/SKILL.md) | `model` |

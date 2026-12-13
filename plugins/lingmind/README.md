@@ -35,7 +35,7 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 | 场景 | Skill |
 | --- | --- |
 | 运营总览与现场作业 | [设备与媒体](skills/lingmind-media-device-operations/SKILL.md) · [航线与任务](skills/lingmind-mission-wayline-operations/SKILL.md) |
-| 巡检数据资产 | [空间管理](skills/lingmind-spatial-assets/SKILL.md) · [数据资产与处理](skills/lingmind-data-assets/SKILL.md) · [位移监测](skills/lingmind-displacement-monitoring/SKILL.md) |
+| 巡检数据资产 | [空间管理](skills/lingmind-spatial-assets/SKILL.md) · [数据资产与处理](skills/lingmind-data-assets/SKILL.md) · [摄影测量与建模](skills/lingmind-photogrammetry/SKILL.md) · [位移监测](skills/lingmind-displacement-monitoring/SKILL.md) |
 | AI 巡检与运营闭环 | [AI 巡检](skills/lingmind-ai-inspection/SKILL.md) · [模型生产](skills/lingmind-model-production/SKILL.md) · [告警与报告](skills/lingmind-operational-response/SKILL.md) |
 | 多端协同与项目治理 | [项目治理](skills/lingmind-project-governance/SKILL.md) |
 
