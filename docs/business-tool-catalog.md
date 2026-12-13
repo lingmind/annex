@@ -54,7 +54,7 @@ Connect 同时用名单校验 `tools/list` 和 `tools/call`。分页只遍历这
 
 ```bash
 python scripts/audit-business-catalog.py \
-  <phoenix>/internal/connect/catalog.json \
+  <phoenix>/cmd/connect/catalog.json \
   <deployed-connect-clients.yaml>
 ```
 

@@ -72,7 +72,7 @@ def build_report(catalog: list[dict], selectors: list[str], navigation: dict) ->
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("catalog", type=Path, help="Phoenix generated internal/connect/catalog.json")
+    parser.add_argument("catalog", type=Path, help="Phoenix generated cmd/connect/catalog.json")
     parser.add_argument("connect_config", type=Path, help="Connect configuration or Apex Connect values")
     parser.add_argument("--client", default="lingmind-cloud")
     args = parser.parse_args()
