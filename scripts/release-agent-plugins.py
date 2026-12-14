@@ -67,7 +67,7 @@ def build(output, source_commit=None, published_at=None):
         staging = Path(temporary)
         entries = []
         for name in metadata["plugins"]:
-            path = package_plugin(ROOT / "plugins" / name, staging / "codex")
+            path = package_plugin(ROOT / "plugins" / name, staging)
             entries.append({"agent": "codex", "plugin": name, "path": str(path.relative_to(staging)), "state": "requires-host-acceptance"})
         packed = subprocess.check_output(["npm", "pack", "--ignore-scripts", "--json", "--pack-destination", str(staging)], cwd=ROOT, text=True)
         tarball = json.loads(packed)[0]["filename"]
@@ -84,10 +84,12 @@ def build(output, source_commit=None, published_at=None):
         for entry in entries:
             entry["sha256"] = hashlib.sha256((staging / entry["path"]).read_bytes()).hexdigest()
         (staging / "release.json").write_text(json.dumps({
-            "version": version, "source": "https://github.com/lingmind/annex", "published": False,
+            "version": version, "source": "https://github.com/lingmind/annex", "sourceCommit": source_commit,
             "artifacts": entries,
         }, ensure_ascii=False, indent=2) + "\n")
-        (staging / "SHA256SUMS").write_text("".join(f"{entry['sha256']}  {entry['path']}\n" for entry in entries))
+        checksums = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+                     for path in sorted(staging.iterdir())]
+        (staging / "SHA256SUMS").write_text("".join(checksums))
         staging.rename(target)
     return target
 

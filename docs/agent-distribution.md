@@ -25,7 +25,7 @@ DSH 支持 `>=0.2.1-rc.5 <0.3.0`（包含 `0.2.1` 稳定版）。
 使用其原生插件管理器安装；桌面版的 profile 为 `desktop`，命令行 Web 版为 `web`：
 
 ```bash
-dsh plugin --profile desktop add github:lingmind/annex#v1.5.3
+dsh plugin --profile desktop add github:lingmind/annex#v1.8.0
 ```
 
 包内是可直接执行的 JavaScript，没有 prepare/build/install 生命周期脚本。
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add github:lingmind/annex#v1.5.3
 WorkBuddy 使用同一个 GitHub 包中的安装命令：
 
 ```bash
-npx --yes --package=github:lingmind/annex#v1.5.3 lingmind-agent --agent workbuddy --environment-code <code>
+npx --yes --package=github:lingmind/annex#v1.8.0 lingmind-agent --agent workbuddy --environment-code <code>
 ```
 
 安装器自动合并 `~/.workbuddy/mcp.json`，保留其他 MCP 连接，由 WorkBuddy 完成 OAuth。
@@ -45,7 +45,7 @@ npx --yes --package=github:lingmind/annex#v1.5.3 lingmind-agent --agent workbudd
 豆包可用同一命令安装 Skills：
 
 ```bash
-npx --yes --package=github:lingmind/annex#v1.5.3 lingmind-agent --agent doubao --environment-code <code>
+npx --yes --package=github:lingmind/annex#v1.8.0 lingmind-agent --agent doubao --environment-code <code>
 ```
 
 目前仍需通过豆包支持的 UI 注册 HTTP 连接器，所以这条命令尚不满足完整一键接入。
@@ -69,9 +69,18 @@ make release-agent-plugins
 App 更新包是维护者交付文件，不要求用户下载。已删除面向用户的 WorkBuddy、豆包和 DSH ZIP 分发包。
 `release.json` 与 `SHA256SUMS` 记录版本、产物及校验值。
 
-`.github/workflows/agent-release.yml` 在推送匹配版本的 `v*` 标签时验证并创建 GitHub Release **草稿**，
-不会自动提交 App 市场审核或将草稿公开。GitHub 安装使用原标签源码，无需下载草稿附件。
-发布先提交源码和推送版本标签，流水线产出草稿后由维护者公开发布。各宿主的真实验收与发行包分开记录。
+`.github/workflows/agent-release.yml` 在推送版本标签时自动发布。先修改 `plugins/release.json` 和
+`plugins/CHANGELOG.md`，运行上面的渲染与验证命令，提交并合入 main。同步最新 main 后执行：
+
+```bash
+tag="v$(node -p "require('./plugins/release.json').version")"
+git tag -a "$tag" -m "LingMind Agent $tag"
+git push origin "refs/tags/$tag"
+```
+
+流水线核对版本和提交，上传草稿并回下载验证，成功后公开为 Latest。失败时检查 Actions 和草稿，
+可重跑同一标签的任务。已公开版本不可覆盖。将全部附件下载到同一目录后执行 `sha256sum -c SHA256SUMS`。
+GitHub 发布不含 App 市场提交，各宿主的真实验收另行记录。
 
 ## DSH 自定义市场索引
 
@@ -119,13 +128,13 @@ macOS 桌面版的依赖位于 ASAR 内时，使用该应用的 Electron Node �
 通过测试不等于完成线上 OAuth、新会话或真实工具调用验收。
 
 版本 `1.5.3` 已在 DSH `0.2.2-rc.1` 完成双插件激活、撤销后重新授权和只读调用验收；`1.5.2` 在 `0.2.1-rc.5` 的验收记录仍然有效。具体环境与账户记录保留私有。
-维护者可先运行 `npm pack --ignore-scripts`，再用 `dsh plugin --profile desktop add /absolute/path/lingmind-annex-1.5.3.tgz` 安装本地构建验收。
+维护者可先运行 `npm pack --ignore-scripts`，再用 `dsh plugin --profile desktop add /absolute/path/lingmind-annex-1.8.0.tgz` 安装本地构建验收。
 
 ### DSH 多环境连接
 
 LingMind 组件的 `connections` 是本机账户名称列表，默认 `["lingmind"]`。每个账户分别完成浏览器环境授权，
 钥匙串凭据、刷新锁和 MCP 命名空间均相互隔离；本机账户名只是标签，不是环境授权或身份依据。
-`1.5.3` 没有提供该字段的图形化配置页，需要在目标 profile 的 `cordis.patch.yml` 中合并 `id: lingmind` 配置条目。
+插件没有提供该字段的图形化配置页，需要在目标 profile 的 `cordis.patch.yml` 中合并 `id: lingmind` 配置条目。
 保留已有账户，再为新环境添加账户名；首次授权顺序执行，同一业务回调端口不并发占用。
 具体路径和可复制示例见[快速安装指南：多环境连接](dsh-quick-start.md#多环境连接按需配置)。
 

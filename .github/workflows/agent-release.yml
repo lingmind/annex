@@ -2,6 +2,7 @@ name: Agent release
 on:
   push:
     tags: ['v*']
+concurrency: agent-release-${{ github.ref }}
 permissions:
   contents: write
 jobs:
@@ -25,11 +26,24 @@ jobs:
           set -eu
           version="$(.codex-venv/bin/python -c 'import json; print(json.load(open("plugins/release.json"))["version"])')"
           test "$GITHUB_REF_NAME" = "v$version"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           make validate-plugins PYTHON="$PWD/.codex-venv/bin/python"
           .codex-venv/bin/python scripts/release-agent-plugins.py --source-commit "$GITHUB_SHA" --published-at "$(date -u +%s)"
-      - name: Upload release assets as a draft
+      - name: Publish verified release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes
-          find dist/agents -type f -exec gh release upload "$GITHUB_REF_NAME" '{}' +
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          dir="dist/agents/${tag#v}"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            test "$draft" = true
+          else
+            gh release create "$tag" --verify-tag --draft --title "LingMind Agent $tag" --generate-notes
+          fi
+          gh release upload "$tag" "$dir"/* --clobber
+          downloaded=$(mktemp -d)
+          gh release download "$tag" --dir "$downloaded"
+          diff -r "$dir" "$downloaded"
+          (cd "$downloaded" && sha256sum -c SHA256SUMS)
+          gh release edit "$tag" --draft=false --latest

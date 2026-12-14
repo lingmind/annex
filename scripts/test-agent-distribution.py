@@ -17,7 +17,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile
 from urllib.parse import urlencode
 
-from agent_release import ROOT, release
+from agent_release import ROOT, release, sync_manifests
 
 
 def module(name):
@@ -32,6 +32,24 @@ SETUP, OAUTH, RELEASE = module("setup-agent"), module("agent-oauth"), module("re
 
 
 class AgentDistributionTests(unittest.TestCase):
+    def test_release_detects_and_repairs_lock_and_installation_drift(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("agent_release.ROOT", Path(tmp)):
+            for filename in ("plugins/release.json", "plugins/lingmind/plugin.json",
+                             "plugins/lingmind-operator/plugin.json", "package.json", "package-lock.json",
+                             "README.md", "docs/agent-distribution.md", "docs/dsh-quick-start.md",
+                             "plugins/lingmind/README.md"):
+                target = Path(tmp) / filename
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / filename, target)
+            for filename in ("package-lock.json", "docs/dsh-quick-start.md"):
+                path = Path(tmp) / filename
+                path.write_text(path.read_text().replace(release()["version"], "0.0.0", 1))
+                with self.assertRaisesRegex(ValueError, "drift"):
+                    sync_manifests(check=True)
+                sync_manifests()
+                sync_manifests(check=True)
+                self.assertEqual(path.read_bytes(), (ROOT / filename).read_bytes())
+
     def test_app_package_preserves_identity_assets_and_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -55,7 +73,12 @@ class AgentDistributionTests(unittest.TestCase):
             metadata = json.loads((first / "release.json").read_text())
             self.assertEqual(len(metadata["artifacts"]), 3)
             self.assertEqual(metadata["version"], release()["version"])
-            self.assertFalse(metadata["published"])
+            self.assertIsNone(metadata["sourceCommit"])
+            files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                     for path in first.iterdir() if path.name != "SHA256SUMS"}
+            self.assertEqual(len(files), 4)
+            self.assertEqual((first / "SHA256SUMS").read_text(),
+                             "".join(f"{files[name]}  {name}\n" for name in sorted(files)))
             self.assertEqual({entry["agent"] for entry in metadata["artifacts"]}, {"codex", "github"})
             self.assertEqual((first / "SHA256SUMS").read_bytes(), (second / "SHA256SUMS").read_bytes())
             for entry in metadata["artifacts"]:

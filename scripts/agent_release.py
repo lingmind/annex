@@ -29,3 +29,26 @@ def sync_manifests(*, check=False):
         if not check:
             manifest["version"] = metadata["version"]
             path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+
+    version = metadata["version"]
+    lock_path = ROOT / "package-lock.json"
+    lock = json.loads(lock_path.read_text())
+    for package in (lock, lock["packages"][""]):
+        if check and package["version"] != version:
+            raise ValueError("Version drift in package-lock.json")
+        package["version"] = version
+    if not check:
+        lock_path.write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n")
+
+    for filename in ("README.md", "docs/agent-distribution.md", "docs/dsh-quick-start.md",
+                     "plugins/lingmind/README.md"):
+        path = ROOT / filename
+        original = path.read_text()
+        rendered = re.sub(
+            r"(github:lingmind/annex#v|annex/releases/tag/v|LingMind Agent |lingmind-annex-|包标识是否为 `v)\d+\.\d+\.\d+",
+            lambda match: match[1] + version, original,
+        )
+        if check and rendered != original:
+            raise ValueError(f"Installation version drift: {filename}")
+        if not check:
+            path.write_text(rendered)
