@@ -1,0 +1,7 @@
+name: lingmind-inspection
+version: "{version}"
+display_name: LingMind 无人机智能巡检
+display_name_en: LingMind Drone Inspection
+description_en: Review drone missions, verify alerts and draft reports from authorized LingMind projects or uploaded inspection records.
+description_zh: 复盘无人机任务、核查告警、整理巡检日报和交接清单。
+description: 使用 LingMind 无人机巡检记录复盘飞行任务、核查 AI 告警、整理巡检日报和交接清单。支持已授权的 LingMind 连接或用户提供的脱敏记录。

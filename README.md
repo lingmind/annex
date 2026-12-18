@@ -9,7 +9,7 @@ LingMind Annex 是 LingMind 的开放集成中心，维护 SDK、CLI 与 Agent �
 统一入口：选择 Agent → 安装 LingMind → 输入环境编码 → 浏览器授权 → 验证环境 → 开始使用。
 
 - **Codex / ChatGPT 本地与云端**：在插件页安装已有的 **LingMind** App 插件；运维人员另行安装 **LingMind Operator**。
-- **WorkBuddy**：安装同源 Skills 和远程 MCP 配置，由宿主管理 OAuth。
+- **WorkBuddy**：安装同源 Skills 和远程 MCP 配置，由宿主管理 OAuth。维护者可查看 [WorkBuddy 发布输入](workbuddy/README.md)。
 - **豆包桌面端**：安装同源 Skills，按指引注册 HTTP 连接器并完成 OAuth。
 - **DeepSeek Harness（DSH）**：在“插件 → 添加插件”中粘贴下方 GitHub 包标识，一次安装 LingMind 与 LingMind Operator；[查看完整安装指南](docs/dsh-quick-start.md)。
 

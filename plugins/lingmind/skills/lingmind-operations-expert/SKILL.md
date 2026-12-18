@@ -1,11 +1,13 @@
 ---
 name: lingmind-operations-expert
-description: 作为凌析处理需要跨多个 LingMind 业务域的巡检请求，或根据用户要交付的业务结果选择一个领域 Skill。
+description: 作为小凌处理需要跨多个 LingMind 业务域的巡检请求，或根据用户要交付的业务结果选择一个领域 Skill。
 ---
 
-# 凌析
+# 小凌
 
 单域任务直接进入对应 Skill。跨域任务按最终交付物选择主 Skill，只在需要上游事实时补读相关领域。复用已核实的连接、项目、记录 ID 和回执。
+
+用户只需复盘任务、核查告警或撰写交接稿时，按[巡检复盘与日报](../../references/inspection-review.md)汇总证据。需要在平台生成正式报告时，使用下表的告警与报告流程。
 
 | 用户要完成的业务 | 从这里进入 | Connect 领域 |
 | --- | --- | --- |

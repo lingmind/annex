@@ -11,7 +11,7 @@ Annex 维护一份共享插件内容、一个版本来源和一个发布入口�
 | --- | --- | --- | --- |
 | Codex / ChatGPT | 已有 LingMind / LingMind Operator App | 保持已有 App 身份，生成平台更新包 | 新版本上传、平台审核与本地/云端验收 |
 | DSH | GitHub 原生 bundle；可选自定义市场索引 | 根 `package.json` 声明 `dsh.bundle`；一次安装加载两个独立插件，分别挂载 Skills、准备 OAuth 运行时并引导登录 | 市场索引静态托管；其他 DSH 版本仍需对应宿主验收 |
-| WorkBuddy | GitHub 安装命令；后续 SkillHub + 连接器市场 | npm/GitHub 包提供安装命令，自动合并 Skills 与 MCP 配置 | 宿主验收；原生市场上架与连接器资格 |
+| WorkBuddy | GitHub 安装命令及[开放平台发布流程](workbuddy.md) | npm/GitHub 包提供安装命令，自动合并 Skills 与 MCP 配置 | 宿主验收；原生市场上架与连接器资格 |
 | 豆包 | GitHub 安装命令；最终使用工作伙伴/连接器市场 | 自动安装共享 Skills，输出需要的连接信息 | 尚无已核验的连接器自动注册接口，首次 UI 注册仍是缺口；不能宣称一键完成 |
 
 WorkBuddy 的技能市场和连接器是独立入口，上架 Skill 不代表自动取得服务连接。
