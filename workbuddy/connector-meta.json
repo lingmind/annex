@@ -1,0 +1,24 @@
+{
+  "version": "1.8.2",
+  "type": "mcp",
+  "auth_mode": "server-side",
+  "server_auth": {
+    "auth_type": "mcp_oauth",
+    "data": {
+      "mcp_oauth": {
+        "server_url": "https://connect.lingmind.cn/mcp",
+        "scopes": "lingmind.read lingmind.write lingmind.execute"
+      }
+    }
+  },
+  "description_en": "Review drone missions, devices, alerts and reports in authorized LingMind projects.",
+  "description_zh": "连接已授权的 LingMind 项目，查看无人机巡检任务、设备、告警和报告。",
+  "examples_zh": [
+    "列出当前项目未处理的告警",
+    "汇总昨天的无人机巡检任务"
+  ],
+  "examples_en": [
+    "List unresolved alerts in the current project",
+    "Summarize yesterday’s drone inspection missions"
+  ]
+}

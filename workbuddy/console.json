@@ -1,0 +1,20 @@
+{
+  "serviceCategory": ["工具", "办公"],
+  "app": {
+    "name": {"zh": "LingMind", "en": "LingMind"},
+    "description": {"zh": "连接 LingMind 工作环境", "en": "Connect LingMind"}
+  },
+  "connector": {
+    "embeddedSkillVersion": "1.8.1",
+    "visibility": "公开"
+  },
+  "skill": {
+    "version": "1.8.2",
+    "marketCategory": "数据分析",
+    "price": "免费"
+  },
+  "expert": {
+    "marketCategory": "数据智能",
+    "price": "免费"
+  }
+}

@@ -30,7 +30,7 @@ Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
 
 ## Skills
 
-单域请求直接进入对应领域。跨域请求或运营总览由[凌析](skills/lingmind-operations-expert/SKILL.md)按交付目标路由。
+单域请求直接进入对应领域。跨域请求或运营总览由[小凌](skills/lingmind-operations-expert/SKILL.md)按交付目标路由。
 
 | 场景 | Skill |
 | --- | --- |

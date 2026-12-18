@@ -1,0 +1,26 @@
+{
+  "name": "lingmind-inspection-expert",
+  "version": "1.0.1",
+  "description": "Review drone inspection evidence, investigate mission gaps and prepare shift reports.",
+  "author": {"name": "LingMind", "email": "tech@lingmind.cn"},
+  "expertType": "agent",
+  "agentName": "lingmind-operations-expert",
+  "displayName": {"en": "Xiaoling", "zh": "小凌"},
+  "profession": {"zh": "LingMind 无人机巡检专家", "en": "LingMind Drone Inspection Expert"},
+  "displayDescription": {
+    "zh": "帮你复盘无人机巡检任务，核对影像回传和告警证据，找出遗漏的检查项，整理巡检日报与交接清单。",
+    "en": "Review drone missions, check media and alerts against the evidence, identify coverage gaps and draft daily reports."
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "04-DataAI",
+  "tags": [
+    {"zh": "无人机巡检", "en": "Drone inspection"},
+    {"zh": "告警复核", "en": "Alert review"},
+    {"zh": "巡检日报", "en": "Daily reports"}
+  ],
+  "quickPrompts": [
+    {"zh": "帮我复盘昨天的巡检任务，找出未完成的航段", "en": "Review yesterday’s missions and identify gaps in coverage."},
+    {"zh": "对照告警截图，列出需要人工复核的疑点", "en": "Review alert screenshots and flag cases for human review."},
+    {"zh": "把这份巡检记录整理成日报和交接清单", "en": "Turn these inspection records into a daily report and handover."}
+  ]
+}

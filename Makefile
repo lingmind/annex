@@ -44,3 +44,10 @@ AGENT ?= codex
 LINGMIND_ENVIRONMENT_CODE ?=
 setup-agent:
 	$(PYTHON) scripts/setup-agent.py --agent "$(AGENT)" $(if $(strip $(LINGMIND_ENVIRONMENT_CODE)),--environment-code "$(LINGMIND_ENVIRONMENT_CODE)")
+
+.PHONY: workbuddy
+workbuddy:
+	mkdir -p dist/workbuddy
+	rsvg-convert -w 512 -h 512 workbuddy/lingmind.svg > dist/workbuddy/logo.png
+	$(PYTHON) scripts/build-workbuddy.py
+	$(PYTHON) scripts/test-workbuddy.py

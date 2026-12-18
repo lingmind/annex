@@ -69,7 +69,7 @@ class ConfigureDoubaoLingMindTest(unittest.TestCase):
             expert = workspace / ".user_skills" / "lingmind-operations-expert"
             self.assertIn("lingmind-model-production", (expert / "SKILL.md").read_text(encoding="utf-8"))
             self.assertTrue((expert.parent / "lingmind-model-production" / "SKILL.md").is_file())
-            self.assertIn('display_name: "凌析"', (expert / "agents" / "openai.yaml").read_text(encoding="utf-8"))
+            self.assertIn('display_name: "小凌"', (expert / "agents" / "openai.yaml").read_text(encoding="utf-8"))
             self.assertFalse(any((workspace / ".user_skills").rglob("*.pyc")))
 
     def test_update_reuses_existing_configuration(self) -> None:
