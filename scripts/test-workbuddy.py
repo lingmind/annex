@@ -129,12 +129,17 @@ class Packages(unittest.TestCase):
             self.assertIn(
                 modes["defaultSelected"], [m["modeId"] for m in modes["items"]]
             )
+            self.assertTrue(3 <= len(modes["items"]) <= 5)
+            scene_ids = set()
             for mode in modes["items"]:
-                self.assertEqual(mode["iconFileName"], "lingmind.svg")
+                self.assertEqual(mode["iconFileName"], "lingmind-line.svg")
                 self.assertTrue(mode["systemPromptAppend"].strip())
                 self.assertGreaterEqual(len(mode["scenes"]), 3)
                 for scene in mode["scenes"]:
-                    self.assertEqual(scene["iconFileName"], "lingmind.svg")
+                    self.assertNotIn(scene["id"], scene_ids)
+                    scene_ids.add(scene["id"])
+                    self.assertEqual(scene["icon"], mode["icon"])
+                    self.assertEqual(scene["iconFileName"], "lingmind-line.svg")
                     self.assertTrue(4 <= len(scene["templates"]) <= 10)
                     for locale in ("zh-CN", "en"):
                         strings = config["i18n"]["source"][locale]
