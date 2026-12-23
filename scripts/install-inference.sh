@@ -7,7 +7,7 @@ case ${1:-} in
   -h|--help|help)
     cat <<'HELP'
 bash install-inference.sh [user@host] [intranet|online|offline|render|images|check] [-f site.yaml]
-Default intranet: Matrix MinIO for Helm and Harbor for application images.
+Default intranet: Annex MinIO for Helm and Harbor for application images.
 offline: use adjacent Helm archive or installed Helm and preloaded images.
 Auto-detect KUBECONFIG, local K3s, 180 or ~/.kube/config, in that order.
 SSH mode runs on the remote management host with its own credentials and kubeconfig.
@@ -138,7 +138,7 @@ ensure_helm() {
       curl -q -fsSL --proto '=https' --connect-timeout 10 --max-time 180 "https://get.helm.sh/$file" -o "$tmp/helm.tgz" ;;
     *)
       [[ $arch == amd64 ]] || fail "内网包适用 Linux amd64"
-      curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 180 "https://minio.lingmind.cn:8443/matrix/inference/1.0.0-intranet-20261222/$file" -o "$tmp/helm.tgz" ;;
+      curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 180 "https://minio.lingmind.cn:8443/annex/inference/$file" -o "$tmp/helm.tgz" ;;
   esac
   actual=$(openssl dgst -sha256 "$tmp/helm.tgz")
   [[ ${actual##* } == "$digest" ]] || fail "Helm 校验失败"
@@ -146,7 +146,7 @@ ensure_helm() {
   export PATH="$tmp/linux-$arch:$PATH"
 }
 case $mode in install|check|offline)
-  echo "[inference] 安装脚本 1.0.13" >&2
+  echo "[inference] 安装脚本 1.0.14" >&2
   select_cluster ;;
 esac
 ensure_helm

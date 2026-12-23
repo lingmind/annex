@@ -1,4 +1,6 @@
-# LingMind 独立推理平台 1.0.13
+# LingMind 独立推理平台 1.0.14
+
+1.0.14 将安装脚本和 Helm 下载地址迁至 MinIO 的 `annex/inference/`，沿用 1.0.13 的镜像及资源配置。
 
 1.0.13 将 Cortex Infer 更新至 2.2-b692，包含原始 SEI 数据透传和 SAM3 的 CUDA 预热显存优化。Onyx 同步更新至 2.2-b1586，用于解析新格式。离线升级请同时预载这两个镜像。Flux、Radix 和资源默认值保持不变。
 
@@ -26,7 +28,7 @@ sources.json 记录提交、构建链接、镜像标签和推送摘要。这里�
 在 Bash 中使用固定地址下载并验证发布签名。需要支持 ssh-keygen -Y verify 的 OpenSSH。若发布过程中签名暂不匹配，请稍后重新下载，勿跳过验签。已在安装时请勿重复运行。
 
 ```bash
-base=https://minio.lingmind.cn:8443/matrix/inference
+base=https://minio.lingmind.cn:8443/annex/inference
 file=install-inference.sh
 curl -qfsS "$base/$file" -o "$file" &&
 curl -qfsS "$base/$file.sig" -o "$file.sig" &&
@@ -35,7 +37,7 @@ ssh-keygen -Y verify -I release -n lingmind-inference -s "$file.sig" \
 sudo bash "$file"
 ```
 
-仓库内运行 ./publish.sh 会执行打包测试、签名并覆盖固定地址下的脚本、签名和 SHA256SUMS，再下载比对。发布时使用本机专用签名密钥，可通过 INFERENCE_SIGNING_KEY 指定路径。私钥不得上传。下载地址不含版本号或日期。校验文件只用于检查传输完整性，使用上面的固定公钥验证来源。
+发布前将 INFERENCE_UPLOAD_CONFIG 指向本机受保护的 curl 配置文件（权限 0600），其中通过 user 和 aws-sigv4 配置仅能写入目标制品的 MinIO 凭据。请勿提交或分发此文件。仓库内运行 ./publish.sh 会执行打包测试、签名并覆盖固定地址下的脚本、签名和 SHA256SUMS，再下载比对。发布时使用本机专用签名密钥，可通过 INFERENCE_SIGNING_KEY 指定路径。私钥不得上传。下载地址不含版本号或日期。校验文件只用于检查传输完整性，使用上面的固定公钥验证来源。
 
 复制发布版 install-inference.sh 即可，内置 Chart 和 180 配置，不需另外解压。使用 Bash 从文件运行。先准备能访问现有集群的管理机。Kubernetes 与 K3s 任选其一，无需重复安装。
 
@@ -73,7 +75,7 @@ sudo bash install-inference.sh --set-string apex.apiUrl=https://apex.example.org
 ## 先核对环境
 
 - 新装 K3s 不会恢复原有数据库、队列、模型、上传文件、密钥和业务配置。拆除旧环境前请在集群外备份并验证恢复。新集群不能直接使用旧集群的 svc.cluster.local 地址。使用默认配置时，脚本会在目标集群创建这两项依赖，不会导入旧数据。
-- 需要 Bash、OpenSSL、tar、kubectl 和 Helm 3。K3s 可使用自带的 k3s kubectl。默认内网模式从 Matrix MinIO 下载并校验临时 Helm 3.18.6，仅支持 Linux amd64。online 模式从 get.helm.sh 下载。offline 模式可从脚本同目录读取 helm-v3.18.6-linux-amd64.tar.gz，所有启用的镜像必须提前导入，默认六个。
+- 需要 Bash、OpenSSL、tar、kubectl 和 Helm 3。K3s 可使用自带的 k3s kubectl。默认内网模式从 Annex MinIO 下载并校验临时 Helm 3.18.6，仅支持 Linux amd64。online 模式从 get.helm.sh 下载。offline 模式可从脚本同目录读取 helm-v3.18.6-linux-amd64.tar.gz，所有启用的镜像必须提前导入，默认六个。
 - 先确认集群可拉取 images.txt 中的全部镜像，必要时设置 imagePullSecrets。确认默认 StorageClass 可分配 10Gi 上传卷、20Gi PostgreSQL 卷和 5Gi Redis 卷。Cortex Infer 的 CPU 模式默认请求 1 核、1 GiB，使用上限为 4 核、4 GiB。进程前向线程和每个 ONNX Runtime 会话的算子线程均为 4，Worker 并发仍为 1。GPU 可用 -f gpu.yaml，需提前配置 NVIDIA RuntimeClass 和设备插件。已有模型卷用 cortex.modelClaim 只读挂载至 /models。
 - values-180.yaml 使用共享 Phoenix、Keycloak。确认 onyx-service 有 lingmind.service scope 和 radix-service 受众。外接时在 site.yaml 填写已准备好的专用空 PostgreSQL 库、授权用户和独立 Redis，避免复用其他项目的队列或业务库。默认登录需配置初始管理员。
 - 本地模式生成 6 个 Service 和 7 个 Deployment，两项均外接时生成 4 个 Service 和 5 个 Deployment，Onyx API 与 Worker 复用镜像。Flux 默认在所在节点通过 hostPort 80 提供 HTTP 入口。安装前确认端口空闲且仅允许可信网络访问。已有网关或只需集群内访问时使用 --set flux.hostPort=0。
