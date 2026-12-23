@@ -278,9 +278,9 @@ class Simulation(unittest.TestCase):
             with patch.object(
                 gates, "migrations", return_value={"migration": "checksum"}
             ):
-                with self.assertRaisesRegex(ValueError, "backup"):
+                with self.assertRaisesRegex(ValueError, "mismatched plan"):
                     check()
-                plans["radix-app"]["parameters"]["radixBackupPlanId"] = "backup"
+                plans["radix-app"]["parameters"]["radixMigration"] = True
                 save()
                 result = check()
                 self.assertNotIn("private", json.dumps(result))
@@ -320,7 +320,7 @@ class Simulation(unittest.TestCase):
         def read(tool, args):
             row = self.invoke(tool, args)
             if tool == "service_upgrade_status" and args["planId"] == "radix-app":
-                row["parameters"]["radixBackupPlanId"] = "backup"
+                row["parameters"]["radixMigration"] = True
                 row["resultSummary"]["radixPreVerified"] = True
             return row
 

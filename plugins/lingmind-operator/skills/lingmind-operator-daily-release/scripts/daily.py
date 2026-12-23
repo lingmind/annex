@@ -229,7 +229,7 @@ def verify_plan(env_id, plan_id, tag, digest, invoke):
     if plan["state"] != "succeeded" or report["requiresAgentUpgrade"]:
         return report
     result = plan["resultSummary"]
-    if params.get("radixBackupPlanId"):
+    if params.get("radixMigration") or params.get("radixBackupPlanId"):
         report["migrationVerified"] = (
             result.get("radixPreVerified") is True
             and result.get("radixPostVerified") is True
@@ -360,7 +360,7 @@ def preflight(code, tools, invoke, verify=None, batch_check=None):
         code=code,
         name=env["name"],
         missingTools=sorted(required - set(tools)),
-        radixMigrationSchema="radixBackupPlanId"
+        radixMigrationSchema="radixMigration"
         in tools.get("service_upgrade_plan", {})
         .get("inputSchema", {})
         .get("properties", {}),
