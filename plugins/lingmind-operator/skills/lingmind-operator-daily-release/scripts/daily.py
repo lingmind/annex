@@ -1,4 +1,4 @@
-"""Local Codex daily release checks and bounded Jenkins builds. No deploy endpoint."""
+"""Local Codex daily release checks and bounded Jenkins builds. Alpha mutations require a dedicated review or preview."""
 
 import argparse
 import base64
@@ -229,6 +229,13 @@ def verify_plan(env_id, plan_id, tag, digest, invoke):
     if plan["state"] != "succeeded" or report["requiresAgentUpgrade"]:
         return report
     result = plan["resultSummary"]
+    if params.get("radixBackupPlanId"):
+        report["migrationVerified"] = (
+            result.get("radixPreVerified") is True
+            and result.get("radixPostVerified") is True
+        )
+        if not report["migrationVerified"]:
+            return report
     image, workload = result["image"], result["workload"]
     expected = image["repository"] + ":" + tag + ("@" + digest if digest else "")
     report["imageVerified"] = (
@@ -353,6 +360,10 @@ def preflight(code, tools, invoke, verify=None, batch_check=None):
         code=code,
         name=env["name"],
         missingTools=sorted(required - set(tools)),
+        radixMigrationSchema="radixBackupPlanId"
+        in tools.get("service_upgrade_plan", {})
+        .get("inputSchema", {})
+        .get("properties", {}),
         digestPlanSchema="imageDigest"
         in tools.get("service_upgrade_plan", {})
         .get("inputSchema", {})
@@ -382,7 +393,9 @@ def preflight(code, tools, invoke, verify=None, batch_check=None):
     return result
 
 
-def operator(code, verify=None, batch_check=None):
+def operator(
+    code, verify=None, batch_check=None, *, alpha_preview=None, release_review=None
+):
     SERVER = "lingmind-operator"
     with subprocess.Popen(
         ["codex", "app-server"],
@@ -447,6 +460,9 @@ def operator(code, verify=None, batch_check=None):
                     "service_diagnostics_get",
                 }:
                     raise RuntimeError("Required read-only tool unavailable")
+                return dispatch(tool, arguments)
+
+            def dispatch(tool, arguments):
                 reply = rpc(
                     "mcpServer/tool/call",
                     dict(
@@ -462,6 +478,45 @@ def operator(code, verify=None, batch_check=None):
                 )
                 return data["result"]
 
+            if release_review is not None:
+                if (
+                    code != "alpha"
+                    or verify
+                    or batch_check
+                    or alpha_preview
+                    or "service_upgrade_execute" not in tools
+                ):
+                    raise ValueError("Expected dedicated Alpha review")
+                import gates
+
+                def review(env_id, read):
+                    return gates.run(
+                        release_review,
+                        env_id,
+                        read,
+                        lambda args: dispatch("service_upgrade_execute", args),
+                    )
+
+                batch_check = review
+            if alpha_preview is not None:
+                if (
+                    code != "alpha"
+                    or verify
+                    or batch_check
+                    or "service_upgrade_plan" not in tools
+                ):
+                    raise ValueError("Expected dedicated alpha preview")
+                import alpha_preview as preview
+
+                def prepare(env_id, read):
+                    return preview.prepare(
+                        env_id,
+                        read,
+                        alpha_preview,
+                        lambda args: dispatch("service_upgrade_plan", args),
+                    )
+
+                batch_check = prepare
             return preflight(code, tools, invoke, verify, batch_check)
         finally:
             proc.terminate()
