@@ -18,13 +18,13 @@ DSH 兼容范围为 `>=0.2.1-rc.5 <0.3.0`，安装命令固定到不可变版本
 桌面版推荐直接在“添加插件”的包名或来源输入框粘贴：
 
 ```text
-github:lingmind/annex#v1.8.0
+github:lingmind/annex#v1.8.1
 ```
 
 已有 `dsh` 命令时，也可在终端安装到桌面版 profile：
 
 ```bash
-dsh plugin --profile desktop add github:lingmind/annex#v1.8.0
+dsh plugin --profile desktop add github:lingmind/annex#v1.8.1
 ```
 
 安装后分别完成业务环境和运维账号的浏览器授权，在插件详情确认所需组件显示“运行中”，再用只读请求验证连接。只使用业务功能时可关闭 Operator。前置条件、首次查询示例及常见问题见[快速安装指南](docs/dsh-quick-start.md)。
@@ -32,7 +32,7 @@ dsh plugin --profile desktop add github:lingmind/annex#v1.8.0
 WorkBuddy 使用同源 GitHub 安装命令，自动配置共享 Skills 与 MCP：
 
 ```bash
-npx --yes --package=github:lingmind/annex#v1.8.0 lingmind-agent --agent workbuddy --environment-code <code>
+npx --yes --package=github:lingmind/annex#v1.8.1 lingmind-agent --agent workbuddy --environment-code <code>
 ```
 
 上述命令按固定 GitHub 版本安装。豆包的 Skills 安装也可自动化，
