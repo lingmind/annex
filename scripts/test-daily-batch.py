@@ -22,14 +22,9 @@ import release
 class Simulation(unittest.TestCase):
     def setUp(self):
         self.commits = {s: "a" * 40 for s in daily.SERVICES}
-        self.builds = {
+        self.services = {
             s: dict(
                 gitCommit=sha,
-                result="SUCCESS",
-                building=False,
-                buildNumber=11,
-                parameters=daily.parameters(s),
-                checkoutRefs=["refs/remotes/origin/main"],
                 imageTag="2.2-b11",
                 registryImages=[
                     dict(
@@ -42,7 +37,7 @@ class Simulation(unittest.TestCase):
             )
             for s, sha in self.commits.items()
         }
-        self.work = batch.targets(self.commits, self.builds)
+        self.work = batch.targets(self.commits, self.services)
         self.ids = {n: n for n in self.work["targets"]}
         self.vertex = dict(
             batch=self.work["batch"],
@@ -58,7 +53,7 @@ class Simulation(unittest.TestCase):
                 r["repository"].split("/")[-1]: dict(
                     digest=r["registryManifestDigest"], pods={"uid": 0}
                 )
-                for r in self.builds["vertex"]["registryImages"]
+                for r in self.services["vertex"]["registryImages"]
                 if not r["repository"].endswith("mqtt-client")
             },
         )
@@ -142,13 +137,13 @@ class Simulation(unittest.TestCase):
             11,
         )
         self.assertEqual(
-            sum(len(v["registryImages"]) for v in self.builds.values()), 10
+            sum(len(v["registryImages"]) for v in self.services.values()), 10
         )
 
     def test_missing_client(self):
-        self.builds["vertex"]["registryImages"].pop()
+        self.services["vertex"]["registryImages"].pop()
         with self.assertRaises(ValueError):
-            batch.targets(self.commits, self.builds)
+            batch.targets(self.commits, self.services)
 
     def test_stale_client(self):
         self.vertex.update(
@@ -167,10 +162,28 @@ class Simulation(unittest.TestCase):
         with self.assertRaises(ValueError):
             batch.audit("env", self.work, self.ids, self.invoke, self.vertex)
 
-    def test_wrong_branch(self):
-        self.builds["crux"]["parameters"]["BRANCH"] = "dev"
+    def test_wrong_commit(self):
+        self.services["crux"]["gitCommit"] = "b" * 40
         with self.assertRaises(ValueError):
-            batch.targets(self.commits, self.builds)
+            batch.targets(self.commits, self.services)
+
+    def artifacts(self, temp):
+        path = Path(temp) / "artifacts.json"
+        path.write_text(json.dumps(dict(services=self.services)))
+        return path
+
+    def manifest(self, repo, tag):
+        return next(i for b in self.services.values() for i in b["registryImages"]
+                    if i["repository"] == release.REGISTRY + repo)
+
+    def test_registry_drift(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            release, "snapshot", return_value=self.commits
+        ), patch.object(release, "manifest", return_value={}):
+            root = Path(temp) / "batch"
+            with self.assertRaisesRegex(ValueError, "registry drift"):
+                release.run("lock", root, self.artifacts(temp))
+            self.assertFalse(root.exists())
 
     def test_main_drift(self):
         with (
@@ -180,31 +193,21 @@ class Simulation(unittest.TestCase):
                 "snapshot",
                 side_effect=[self.commits, dict(self.commits, onyx="b" * 40)],
             ),
-            patch.object(release, "collect", side_effect=lambda x: self.builds[x[0]]),
+            patch.object(release, "manifest", side_effect=self.manifest),
         ):
             root = Path(temp) / "batch"
             with self.assertRaises(ValueError):
-                release.run("lock", root)
+                release.run("lock", root, self.artifacts(temp))
             self.assertFalse(root.exists())
 
     def test_lock_and_verify(self):
         with (
             tempfile.TemporaryDirectory() as temp,
             patch.object(release, "snapshot", return_value=self.commits),
-            patch.object(release, "collect", side_effect=lambda x: self.builds[x[0]]),
-            patch.object(
-                release,
-                "manifest",
-                side_effect=lambda repo, tag: next(
-                    i
-                    for b in self.builds.values()
-                    for i in b["registryImages"]
-                    if i["repository"] == release.REGISTRY + repo
-                ),
-            ),
+            patch.object(release, "manifest", side_effect=self.manifest),
         ):
             root = Path(temp) / "batch"
-            release.run("lock", root)
+            release.run("lock", root, self.artifacts(temp))
             release.run("verify", root)
             p = root / "release-lock.json"
             p.write_text(
@@ -223,19 +226,18 @@ class Simulation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "release-lock.json").write_text(
-                json.dumps(dict(batch=self.work["batch"], services=self.builds))
+                json.dumps(dict(batch=self.work["batch"], services=self.services))
             )
             (root / "source-lock.json").write_text(
                 json.dumps(dict(commits=self.commits))
             )
             previous = root / "previous"
             previous.mkdir()
-            builds = json.loads(json.dumps(self.builds))
-            builds["radix"]["imageTag"] = "2.2-b10"
-            builds["radix"]["registryImages"][0]["imageTag"] = "2.2-b10"
-            builds["radix"]["buildNumber"] = 10
+            services = json.loads(json.dumps(self.services))
+            services["radix"]["imageTag"] = "2.2-b10"
+            services["radix"]["registryImages"][0]["imageTag"] = "2.2-b10"
             (previous / "release-lock.json").write_text(
-                json.dumps(dict(services=builds))
+                json.dumps(dict(services=services))
             )
             (previous / "source-lock.json").write_bytes(
                 (root / "source-lock.json").read_bytes()

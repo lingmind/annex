@@ -1,208 +1,20 @@
-"""Local Codex daily release checks and bounded Jenkins builds. Alpha mutations require a dedicated review or preview."""
+"""Operator deployment checks."""
 
 import argparse
-import base64
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import urllib.request as http
-from urllib.parse import urlsplit
 
 SERVICES = ("crux", "radix", "phoenix", "vertex", "flux", "onyx", "cortex")
-COMPONENT = {"vertex": "all", "cortex": "infer"}
 ROOT = Path.home() / "lingmind" / "github"
 CLI = ROOT / "matrix/scripts/lm_devops.py"
-VERSION = "2.2"
-
-
-def parameters(service):
-    if service not in SERVICES:
-        raise ValueError("Unsupported component")
-    p = dict(BRANCH="main", RELEASE_VERSION=VERSION, IMAGE_TAG="")
-    if service in COMPONENT:
-        p["COMPONENT"] = COMPONENT[service]
-    if service == "crux":
-        p.update(DEPLOY="false", APEX_ENV_IDS="")
-    return p
-
-
-def main_sha(service):
-    repo = ROOT / service
-
-    def git(*args):
-        return subprocess.check_output(
-            ["git", "-C", str(repo), *args],
-            timeout=45,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-
-    if git("remote", "get-url", "origin") not in (
-        f"git@github.com:lingmind/{service}.git",
-        f"https://github.com/lingmind/{service}.git",
-    ):
-        raise ValueError("Unexpected source")
-    git("fetch", "origin", "main")
-    sha = git("rev-parse", "FETCH_HEAD")
-    if (
-        not re.fullmatch("[0-9a-f]{40}", sha)
-        or git("ls-remote", "origin", "refs/heads/main") != sha + "\trefs/heads/main"
-    ):
-        raise ValueError("Source drift")
-    return sha
 
 
 class NoRedirect(http.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
-
-
-def job_state(job):
-    url = os.environ["JENKINS_URL"].rstrip("/")
-    parsed = urlsplit(url)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise ValueError("Invalid Jenkins connection")
-    auth = os.environ["JENKINS_USER"] + ":" + os.environ["JENKINS_API_TOKEN"]
-    tree = "buildable,inQueue,property[parameterDefinitions[name]],builds[number,building]{0,25}"
-    req = http.Request(
-        f"{url}/job/{job}/api/json?tree={tree}",
-        headers={"Authorization": "Basic " + base64.b64encode(auth.encode()).decode()},
-    )
-    with http.build_opener(http.ProxyHandler({}), NoRedirect()).open(
-        req, timeout=15
-    ) as response:
-        return json.load(response)
-
-
-def cli(job, action, *args):
-    raw = subprocess.check_output(
-        ["python3", str(CLI), "--no-proxy", action, "--job", job, *args],
-        stderr=subprocess.DEVNULL,
-        timeout=3800 if action == "jenkins-build" else 45,
-    )
-    return json.loads(raw)
-
-
-def matches(row, sha, service):
-    p = row["parameters"]
-    return (
-        row["building"] is False
-        and row["result"] == "SUCCESS"
-        and row["gitCommit"] == sha
-        and row["imageTag"] == f"{VERSION}-b{row['buildNumber']}"
-        and not p.get("APEX_ENV_IDS")
-        and str(p.get("DEPLOY", False)).lower() == "false"
-        and p.get("COMPONENT", "") == COMPONENT.get(service, "")
-        and p.get("BRANCH") == "main"
-        and p.get("RELEASE_VERSION") == VERSION
-        and not p.get("IMAGE_TAG")
-    )
-
-
-def jenkins(service, requested=None, number=None):
-    params = parameters(service)
-    job = service + "-" + VERSION
-    state = job_state(job)
-    names = {
-        d["name"] for p in state["property"] for d in p.get("parameterDefinitions", [])
-    }
-    expected = (
-        set(params)
-        | {"REGISTRY"}
-        | {
-            "crux": {"IMAGE_NAME", "APEX_URL", "APEX_TEMPLATE_ENV"},
-            "phoenix": {"OPENAPI_LOCK", "RELEASE_BUILDS"},
-            "vertex": set(),
-            "cortex": {"TRAIN_VARIANT"},
-            "onyx": {"IMAGE_NAME", "RUN_QUALITY"},
-        }.get(service, {"IMAGE_NAME"})
-    )
-    busy = state["inQueue"] is not False or any(
-        b["building"] is not False for b in state["builds"]
-    )
-    info = dict(
-        job=job,
-        busy=busy,
-        schemaMatches=names == expected,
-        buildable=state["buildable"],
-    )
-    row = cli(
-        job,
-        "jenkins-build-status",
-        *(["--build-number", str(number)] if number else []),
-    )
-    if requested is not None:
-        if (
-            busy
-            or names != expected
-            or state["buildable"] is not True
-            or row["building"] is not False
-        ):
-            raise ValueError("Busy or changed job")
-        if not re.fullmatch("[a-f0-9]{40}", requested) or requested != main_sha(
-            service
-        ):
-            raise ValueError("Main changed")
-        for candidate in state["builds"]:
-            if matches(row, requested, service):
-                break
-            if candidate["number"] != row["buildNumber"]:
-                row = cli(
-                    job,
-                    "jenkins-build-status",
-                    "--build-number",
-                    str(candidate["number"]),
-                )
-        if not matches(row, requested, service):
-            fresh = job_state(job)
-            if fresh != state or main_sha(service) != requested:
-                raise ValueError("Job or source changed")
-            options = [
-                v for k, value in params.items() for v in ("--param", k + "=" + value)
-            ]
-            print(
-                "Submitting once. If interrupted reconcile the queue before any further build.",
-                flush=True,
-            )
-            built = cli(
-                job,
-                "jenkins-build",
-                "--wait-result",
-                "--wait-image-tag",
-                "--timeout-sec",
-                "3600",
-                *options,
-            )
-            row = cli(
-                job, "jenkins-build-status", "--build-number", str(built["buildNumber"])
-            )
-            if not matches(row, requested, service) or requested != main_sha(service):
-                raise ValueError("Build unverified")
-        elif requested != main_sha(service):
-            raise ValueError("Reused build is stale")
-    info["mainParameters"] = (
-        row.get("parameters", {}).get("BRANCH") == "main"
-        and row.get("parameters", {}).get("COMPONENT", "") == COMPONENT.get(service, "")
-        and not row["parameters"].get("APEX_ENV_IDS")
-        and str(row["parameters"].get("DEPLOY", False)).lower() == "false"
-    )
-    return dict(
-        info,
-        **{
-            k: row.get(k)
-            for k in ("buildNumber", "building", "result", "gitCommit", "imageTag")
-        },
-        component=row.get("parameters", {}).get("COMPONENT"),
-        branch=row.get("parameters", {}).get("BRANCH"),
-    )
 
 
 def verify_plan(env_id, plan_id, tag, digest, invoke):
@@ -533,12 +345,6 @@ def main():
     verify.add_argument("--plan-id", required=True)
     verify.add_argument("--tag", required=True)
     verify.add_argument("--digest", default="")
-    status = sub.add_parser("status")
-    status.add_argument("service", choices=SERVICES)
-    status.add_argument("--number", type=int)
-    build = sub.add_parser("build")
-    build.add_argument("service", choices=SERVICES)
-    build.add_argument("--confirmed-main-sha", required=True)
     args = parser.parse_args()
     try:
         if args.action == "check":
@@ -548,15 +354,10 @@ def main():
             if not out["verified"]:
                 print(json.dumps(out, ensure_ascii=False))
                 raise SystemExit(2)
-        elif args.action == "status":
-            out = jenkins(args.service, number=args.number)
-        else:
-            out = jenkins(args.service, requested=args.confirmed_main_sha)
         print(json.dumps(out, ensure_ascii=False))
     except Exception as error:
         raise SystemExit(
-            f"{args.action} stopped ({type(error).__name__}). Verify access, job and target. "
-            "Reconcile any pending build before retrying."
+            f"{args.action} stopped ({type(error).__name__}). Verify access and target."
         ) from None
 
 

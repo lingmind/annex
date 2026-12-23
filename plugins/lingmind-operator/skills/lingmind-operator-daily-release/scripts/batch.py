@@ -1,4 +1,4 @@
-"""Build offline plan inputs and check all release receipts. No mutation API."""
+"""Prepare offline plan inputs and check all release receipts. No mutation API."""
 
 import argparse
 import json
@@ -23,11 +23,11 @@ ALPHA = {
 }
 
 
-def targets(commits, builds):
-    batch = release.validate(commits, builds)
+def targets(commits, services):
+    batch = release.validate(commits, services)
     out = {}
     for s, items in ALPHA.items():
-        row = builds[s]
+        row = services[s]
         digests = {
             r["repository"].split("/")[-1]: r["registryManifestDigest"]
             for r in row["registryImages"]
@@ -46,8 +46,8 @@ def targets(commits, builds):
         vertex=dict(
             method="apex-service-install",
             configService="vertex",
-            imageTag=builds["vertex"]["imageTag"],
-            images=builds["vertex"]["registryImages"],
+            imageTag=services["vertex"]["imageTag"],
+            images=services["vertex"]["registryImages"],
         ),
     )
 

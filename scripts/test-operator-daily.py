@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 sys.path.insert(
     0,
@@ -14,91 +14,9 @@ import daily as d
 
 
 class Daily(unittest.TestCase):
-    def setUp(self):
-        self.sha = "a" * 40
-        self.row = dict(
-            buildNumber=1,
-            building=False,
-            result="SUCCESS",
-            gitCommit=self.sha,
-            imageTag="2.2-b1",
-            parameters=d.parameters("cortex"),
-        )
-        self.state = dict(
-            buildable=True,
-            inQueue=False,
-            builds=[dict(number=1, building=False)],
-            property=[
-                dict(
-                    parameterDefinitions=[
-                        dict(name=n)
-                        for n in list(self.row["parameters"])
-                        + ["REGISTRY", "TRAIN_VARIANT"]
-                    ]
-                )
-            ],
-        )
-        self.cli = Mock(return_value=self.row)
-        patcher = patch.multiple(
-            d,
-            cli=self.cli,
-            job_state=Mock(return_value=self.state),
-            main_sha=Mock(return_value=self.sha),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def test_no_submit_for_matching(self):
-        d.jenkins("cortex", self.sha)
-        self.assertEqual(self.cli.call_count, 1)
-
-    def test_wrong_branch_or_component(self):
-        for field, val in [
-            ("BRANCH", "dev"),
-            ("COMPONENT", "train"),
-            ("DEPLOY", "true"),
-            ("APEX_ENV_IDS", "test"),
-        ]:
-            row = dict(
-                self.row, parameters=dict(self.row["parameters"], **{field: val})
-            )
-            self.assertFalse(d.matches(row, self.sha, "cortex"))
-
-    def test_submit_once(self):
-        self.cli.side_effect = [
-            dict(self.row, result="FAILURE"),
-            dict(buildNumber=1),
-            self.row,
-        ]
-        d.jenkins("cortex", self.sha)
-        args = self.cli.call_args_list[1].args
-        self.assertIn("BRANCH=main", args)
-        self.assertIn("COMPONENT=infer", args)
-        self.assertEqual(
-            sum("jenkins-build" in c.args for c in self.cli.call_args_list), 1
-        )
-
-    def test_block_busy_changed_or_unknown(self):
-        with self.assertRaises(ValueError):
-            d.jenkins("cortex", "b" * 40)
-        self.state["inQueue"] = True
-        with self.assertRaises(ValueError):
-            d.jenkins("cortex", self.sha)
-        self.state["inQueue"] = False
-        self.state["property"] = []
-        with self.assertRaises(ValueError):
-            d.jenkins("cortex", self.sha)
-        self.assertFalse(
-            any("jenkins-build" in c.args for c in self.cli.call_args_list)
-        )
-
     def test_scope(self):
         with self.assertRaises(ValueError):
-            d.parameters("apex")
-        with self.assertRaises(ValueError):
             d.preflight("s11", {}, Mock(return_value=[dict(code="s11")]))
-        self.assertEqual(d.parameters("crux")["DEPLOY"], "false")
-        self.assertEqual(d.parameters("vertex")["COMPONENT"], "all")
 
 
 class PostDeploy(unittest.TestCase):
