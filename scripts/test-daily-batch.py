@@ -12,6 +12,8 @@ sys.path.insert(
     ),
 )
 import batch
+import gates
+import json
 import business
 import daily
 import release
@@ -210,6 +212,163 @@ class Simulation(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 release.run("verify", root)
+
+    def test_batch_review(self):
+        self.simulate(True)
+
+    def test_migration_failure_stops_batch(self):
+        self.simulate(False)
+
+    def simulate(self, complete):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "release-lock.json").write_text(
+                json.dumps(dict(batch=self.work["batch"], services=self.builds))
+            )
+            (root / "source-lock.json").write_text(
+                json.dumps(dict(commits=self.commits))
+            )
+            previous = root / "previous"
+            previous.mkdir()
+            builds = json.loads(json.dumps(self.builds))
+            builds["radix"]["imageTag"] = "2.2-b10"
+            builds["radix"]["registryImages"][0]["imageTag"] = "2.2-b10"
+            builds["radix"]["buildNumber"] = 10
+            (previous / "release-lock.json").write_text(
+                json.dumps(dict(services=builds))
+            )
+            (previous / "source-lock.json").write_bytes(
+                (root / "source-lock.json").read_bytes()
+            )
+            plans = {}
+            for n in gates.ORDER:
+                plan = self.invoke("service_upgrade_status", dict(planId=n))
+                plan.update(
+                    state="prepared",
+                    risk="high",
+                    requiredPermission="service.deploy",
+                    impact="rollout",
+                    planHash="hash-" + n,
+                    expiresAt="2099-01-01T00:00:00.000000001Z",
+                    preconditions=dict(
+                        resourceVersion="1",
+                        currentImage="harbor.lingmind.cn/lingmind/radix:2.2-b10"
+                        if n == "radix-app"
+                        else "other:old",
+                    ),
+                )
+                plans[n] = plan
+
+            def save():
+                for n, plan in plans.items():
+                    (root / ("preview-" + n + ".json")).write_text(
+                        json.dumps(dict(plan=plan, confirmationToken="private"))
+                    )
+
+            save()
+
+            def read(tool, args):
+                if tool == "service_upgrade_status":
+                    return plans[args["planId"]]
+                return self.invoke(tool, args)
+
+            def check():
+                return gates.review(root, previous, root, "env", read)
+
+            with patch.object(
+                gates, "migrations", return_value={"migration": "checksum"}
+            ):
+                with self.assertRaisesRegex(ValueError, "backup"):
+                    check()
+                plans["radix-app"]["parameters"]["radixBackupPlanId"] = "backup"
+                save()
+                result = check()
+                self.assertNotIn("private", json.dumps(result))
+                submitted = []
+
+                def send(data):
+                    n = data["planId"]
+                    submitted.append(n)
+                    plans[n]["state"] = "succeeded"
+                    if n == "radix-app":
+                        plans[n]["resultSummary"].update(
+                            radixPreVerified=True, radixPostVerified=complete
+                        )
+
+                with self.assertRaisesRegex(ValueError, "approval"):
+                    gates.execute(root, result, "bad", read, send)
+                self.assertFalse(submitted)
+                plans["crux-app"]["expiresAt"] = "2020-01-01T00:00:00Z"
+                save()
+                with self.assertRaisesRegex(ValueError, "expired"):
+                    check()
+                plans["crux-app"]["expiresAt"] = "2099-01-01T00:00:00.000000001Z"
+                save()
+                result = check()
+                if complete:
+                    gates.execute(root, result, result["reviewId"], read, send)
+                    self.assertEqual(submitted, list(gates.ORDER))
+                    with self.assertRaises(ValueError):
+                        gates.execute(root, result, result["reviewId"], read, send)
+                    self.assertEqual(submitted, list(gates.ORDER))
+                else:
+                    with self.assertRaisesRegex(ValueError, "rollout"):
+                        gates.execute(root, result, result["reviewId"], read, send)
+                    self.assertEqual(submitted, list(gates.ORDER[:4]))
+
+    def test_missing_post_migration_blocks_onyx(self):
+        def read(tool, args):
+            row = self.invoke(tool, args)
+            if tool == "service_upgrade_status" and args["planId"] == "radix-app":
+                row["parameters"]["radixBackupPlanId"] = "backup"
+                row["resultSummary"]["radixPreVerified"] = True
+            return row
+
+        with self.assertRaises(ValueError):
+            batch.audit("env", self.work, self.ids, read, self.vertex)
+
+    def test_detect_real_git_migration(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return (
+                    subprocess.check_output(
+                        [
+                            "git",
+                            "-C",
+                            tmp,
+                            "-c",
+                            "user.name=Test",
+                            "-c",
+                            "user.email=test@example.org",
+                            "-c",
+                            "commit.gpgsign=false",
+                            *args,
+                        ]
+                    )
+                    .decode()
+                    .strip()
+                )
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            file = root / "database/post-schema-migrations/202612230001_test.sql"
+            file.parent.mkdir(parents=True)
+            file.write_text("SELECT 1;")
+            git("add", ".")
+            git("commit", "-qm", "migration")
+            new = git("rev-parse", "HEAD")
+            self.assertEqual(
+                list(gates.migrations(root, base, new)), [str(file.relative_to(root))]
+            )
+            file.write_text("SELECT 2;")
+            git("commit", "-qam", "rewrite")
+            with self.assertRaises(ValueError):
+                gates.migrations(root, new, git("rev-parse", "HEAD"))
 
     def test_login_gate(self):
         self.assertFalse(business.passed([dict(http=401, shapePassed=True)] * 11))
