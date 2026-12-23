@@ -1,6 +1,6 @@
 ---
 name: lingmind-operator-observe
-description: Inspect active LingMind environments, Agent capabilities, safe resources, service status, current resource usage, diagnostics, workloads, pods, events, bounded logs, and rollouts.
+description: Inspect active LingMind environments, Agent capabilities, safe resources, service status, current resource usage, diagnostics, workloads, pods, events, node boot time, node pressure, bounded logs, and rollouts.
 ---
 
 # LingMind Operator observe
@@ -34,10 +34,15 @@ identified by a stable ID, and always read [Operator Agent binding](../../refere
    Use container current state and last termination state (including init and ephemeral containers) as restart evidence.
    `restartCount` is cumulative; a previous termination finish and current running start are evidence timestamps,
    not a complete restart history. An unknown last termination state does not prove there were no restarts.
-7. Use an explicit pod, optional container, bounded log size, and bounded time window for log requests. Prefer
+7. For node health, reboot checks, or simultaneous restarts across workloads, verify `k8s.events.list` and call
+   `k8s_events_list` with the selected `environmentId` and `namespace="default"` on the first page. Omit
+   `labelSelector` and `continue`. Read the optional `nodeDiagnostics` using the
+   [node evidence guide](../../references/incident-evidence.md#node-diagnostics). Keep service events scoped to
+   their verified namespaces. Report missing node evidence explicitly.
+8. Use an explicit pod, optional container, bounded log size, and bounded time window for log requests. Prefer
    `sinceTime`/`untilTime` for historical incidents and `traceId`/`requestId` for correlation; use `previous` for
    the last terminated container. Report scanned and returned timestamps and both scan/result truncation flags.
-8. Summarize observed state, anomalies, truncation, and request IDs without exposing sensitive values. When aggregate
+9. Summarize observed state, anomalies, truncation, and request IDs without exposing sensitive values. When aggregate
    Prometheus state conflicts with a named-service Agent result, report the monitoring mismatch and use the Agent result
    as service truth.
 
