@@ -1,0 +1,4 @@
+# Parallel service for an existing CPU-only installation, in a separate release.
+inferOnly: true
+cortex:
+  device: cpu
