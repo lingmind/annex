@@ -1,10 +1,12 @@
 # 单节点 K3s 安装
 
-入口为 [scripts/install-k3s.sh](../../scripts/install-k3s.sh)，面向使用 systemd 的 Linux amd64 推理节点。支持从 Matrix 内网制品库、离线目录或上游下载指定版本的安装器、K3s 和镜像包。运行前请确认节点可用空间充足。
+入口为 [scripts/install-k3s.sh](../../scripts/install-k3s.sh)，面向使用 systemd 的 Linux amd64 推理节点。支持从 Annex 内网制品库、离线目录或上游下载指定版本的安装器、K3s 和镜像包。运行前请确认节点可用空间充足。
 
 ## 内网安装
 
-从 Annex 仓库根目录执行。首次安装需要 root 或 sudo 权限。内网模式只访问脚本中指定的 MinIO，禁止重定向。每个制品均按脚本内置的 SHA-256 校验。
+安装脚本的固定下载地址为 `https://minio.lingmind.cn:8443/annex/inference/install-k3s.sh`。发布时将脚本和下方三个依赖文件放在同一目录。
+
+也可以从 Annex 仓库根目录执行。首次安装需要 root 或 sudo 权限。内网模式只访问脚本中指定的 MinIO，禁止重定向。每个制品均按脚本内置的 SHA-256 校验。
 
 ```bash
 bash scripts/install-k3s.sh check

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Matrix intranet and air-gap bootstrap for a new, single-node inference host.
+# Annex intranet and air-gap bootstrap for a new, single-node inference host.
 set -euo pipefail
 umask 077
 version='v1.37.4+k3s1'
@@ -7,7 +7,7 @@ tag='v1.37.4%2Bk3s1'
 installer_sha=ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b
 binary_sha=ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 fail() { echo "[k3s] $*" >&2; exit 1; }
-base='https://minio.lingmind.cn:8443/matrix/inference/1.0.0-intranet-20261222'
+base='https://minio.lingmind.cn:8443/annex/inference'
 images=k3s-airgap-images-amd64.tar.zst
 images_sha=9bd1081c012605c23abab108706f6b6e6a21901018c7525ae189893dbfe7dc08
 here=$(cd "$(dirname "$0")" && pwd)
@@ -15,7 +15,7 @@ mode=${1:-intranet}
 case $mode in
   -h|--help|help)
     echo "bash install-k3s.sh [intranet|offline|check|check-offline|online]  Linux amd64, systemd, $version"
-    echo "Default: Matrix MinIO only. offline: read artifacts beside this script."
+    echo "Default: Annex MinIO only. offline: read artifacts beside this script."
     exit ;;
   install) mode=intranet ;;
   intranet|offline|online|check|check-offline) ;;
