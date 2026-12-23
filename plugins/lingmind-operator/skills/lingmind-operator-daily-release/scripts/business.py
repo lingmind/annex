@@ -19,9 +19,7 @@ HOSTS = {
 }
 
 
-def test(code):
-    origin = "https://" + HOSTS[code]
-    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+def login_session(client, origin):
     login = urllib.request.Request(
         origin + "/api/auth/login",
         data=json.dumps(
@@ -33,7 +31,13 @@ def test(code):
         headers={"Content-Type": "application/json", "Accept": "application/json"},
     )
     with client.open(login, timeout=18) as resp:
-        body = json.load(resp)
+        return json.load(resp)
+
+
+def test(code):
+    origin = "https://" + HOSTS[code]
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    body = login_session(client, origin)
     project = body["user"]["project"]["documentId"]
     if not project or not body.get("access_token"):
         raise ValueError("missing session")
