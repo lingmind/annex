@@ -26,6 +26,9 @@ test-generated-sdks:
 
 validate-plugins:
 	$(PYTHON) scripts/test-operator-preflight.py
+	$(PYTHON) -B scripts/test-operator-daily.py
+	$(PYTHON) -B scripts/test-daily-batch.py
+	$(PYTHON) -B scripts/test-vertex-verify.py
 	node scripts/test-dsh-plugin.mjs
 	$(PYTHON) scripts/render-agent-plugins.py --check
 	$(PYTHON) scripts/test-agent-distribution.py

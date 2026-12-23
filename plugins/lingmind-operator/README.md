@@ -13,7 +13,7 @@ schema、角色名称、工具目录或当前可用性清单。
 每次目标调用都携带显式 `environmentId`。Apex 会重新校验超级管理员身份和环境有效状态，再从该
 Environment 当前的 `agentConfig.endpoint` 解析 Agent URL 并分发 observe/operate 请求。插件可以保存本地
 默认环境，但不得缓存默认 Agent、沿用上一个环境的 Agent，或把 Agent URL 暴露给模型。多个环境可以共享
-同一个 Agent，Plugin 不假设 Agent 部署在目标环境中。所有观察和修改操作都必须经过 Apex Agent；Agent
+同一个 Agent，Plugin 不假设 Agent 部署在目标环境中。本机工作日 Vertex 的 Apex 配置发布和专用只读核验按每日发布技能执行。其余观察和修改操作都必须经过 Apex Agent；Agent
 不可用时明确失败，不向模型暴露直接集群客户端、SSH、shell 或其他任意命令 fallback。节点侧连接方式只可
 作为 Agent 内部固定、只读能力的实现细节；当前资源观测通过类型化 Kubernetes Metrics API 完成。命名服务的安装与运行
 状态以该 Environment 的 Agent-backed 工具为准；Prometheus 聚合状态冲突时报告监控绑定问题，不能据此
@@ -38,9 +38,23 @@ Operator token 不能用于业务环境 Phoenix MCP，标准插件 token 也不�
 
 ## Skills
 
+- `lingmind-operator-daily-release`：本机工作日业务升级预检、受限 Jenkins 构建和分批验收。
+
 - `lingmind-operator-environment-context`：发现、选择和核验有效环境。
 - `lingmind-operator-observe`：收集环境、服务、事件和日志证据。
 - `lingmind-operator-incident-analysis`：组织故障证据并形成诊断。
 - `lingmind-operator-service-maintenance`：编排服务维护与结果验证。
 - `lingmind-operator-service-deploy`：编排受控服务安装或升级。
 - `lingmind-operator-backup-restore`：编排备份恢复和验证。
+
+### 工作日 Vertex 核验
+
+本机发布任务使用同一版本源码中的 `scripts/vertex-release-evidence.py` 独立采集发布证据。
+此脚本需要本机已有的环境只读权限，插件不持有集群凭据。按每日发布技能在更新前和就绪后
+分别采集并核验，保存同一批次目录。以下命令在仓库根目录执行，ENV 为目标环境编码，
+DIR 为已验证的批次目录，PHASE 为 before 或 verify。
+
+```sh
+python3 -B scripts/vertex-release-evidence.py "$PHASE" "$ENV" --directory "$DIR"
+python3 -B plugins/lingmind-operator/skills/lingmind-operator-daily-release/scripts/vertex_verify.py "$PHASE" "$ENV" --directory "$DIR"
+```
