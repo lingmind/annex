@@ -5,8 +5,6 @@ description: Plan, confirm, execute, reconcile, and prove an authorized LingMind
 
 # LingMind Operator service deployment
 
-For 工作日业务组件升级, first follow [daily release checks](../lingmind-operator-daily-release/SKILL.md). For the authorized local weekday Vertex release, use the Apex configuration procedure and read-only client verification in that skill. All other deployments use Operator.
-
 Resolve the environment first and read [Operator Agent binding](../../references/agent-binding.md),
 [service deployment](../../references/service-deployment.md), plus the
 [Operator plan protocol](../../references/plan-protocol.md).

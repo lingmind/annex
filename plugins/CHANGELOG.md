@@ -1,5 +1,9 @@
 # Plugin source changes
 
+## 未发布
+
+- 工作日发布和批次验收由独立的 30-lingmind-devops-cicd 技能提供。Operator 保留通用的部署、观测、诊断和备份能力。
+
 ## 1.8.1
 
 - Operator 修复工作日 Vertex 发布调用 Matrix 时缺少 Apex 认证的问题。复用本机平台登录，按环境校验目标，认证失败时停止。
