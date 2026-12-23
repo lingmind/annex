@@ -28,7 +28,9 @@ def prepare(env_id, read, request, plan):
     t = entry["params"]
     args = {"environmentId": env_id}
     if backup:
-        t["radixBackupPlanId"] = backup[0]
+        t["radixMigration"] = True
+        if backup[0] != "--migrate":
+            t["radixBackupPlanId"] = backup[0]
     caps = read("operator_capabilities_list", args)
     require(
         any(c["name"] == "service.workload.upgrade" and c["available"] for c in caps),
@@ -64,6 +66,12 @@ def prepare(env_id, read, request, plan):
     with path.open("x") as f:
         result = plan(dict(**args, **t, configRevision=config["revision"]))
         json.dump(result, f)
+        params = result["plan"]["parameters"]
+        require(
+            params.get("radixBackupPlanId") == t.get("radixBackupPlanId")
+            and params.get("radixMigration", False) is bool(backup),
+            "migration request mismatch",
+        )
     return result
 
 

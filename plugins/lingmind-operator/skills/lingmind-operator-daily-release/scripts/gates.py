@@ -67,7 +67,7 @@ def migrations(repo, old, new):
     return result
 
 
-def check_plan(plan, env, entry, backup):
+def check_plan(plan, env, entry, migrate):
     p = plan["parameters"]
     require(
         plan["environmentId"] == env
@@ -82,7 +82,7 @@ def check_plan(plan, env, entry, backup):
         and all(p[k] == v for k, v in entry["params"].items())
         and p["configService"] == entry["configService"]
         and p["container"] == entry["container"]
-        and p.get("radixBackupPlanId") == backup,
+        and p.get("radixMigration", False) is migrate,
         "unexecutable or mismatched plan",
     )
     expiry = datetime.fromisoformat(
@@ -116,7 +116,7 @@ def review(root, previous, repo, env, read, independent=False):
             ),
             "plan drift",
         )
-        backup = None
+        migrate = False
         if name == "radix-app":
             prior = before["targets"][name]["params"]
             image = plan["preconditions"]["currentImage"]
@@ -125,18 +125,13 @@ def review(root, previous, repo, env, read, independent=False):
                 image in (base, base + "@" + prior["imageDigest"]),
                 "wrong Radix baseline",
             )
-            if changes:
-                backup = plan["parameters"].get("radixBackupPlanId")
-                require(
-                    backup,
-                    "migration requires verified Radix backup and migration-capable plan",
-                )
-        check_plan(plan, env, work["targets"][name], backup)
+            migrate = bool(changes)
+        check_plan(plan, env, work["targets"][name], migrate)
         params = plan["parameters"]
         image = plan["preconditions"]["currentImage"]
         if image.split("@")[0].endswith(":" + params["imageTag"]):
             require(
-                image.endswith("@" + params["imageDigest"]) and not backup,
+                image.endswith("@" + params["imageDigest"]) and not migrate,
                 "same tag requires independent digest verification",
             )
         items.append(
@@ -181,12 +176,12 @@ def execute(root, reviewed, approval, read, send):
             status["planHash"] == item["planHash"] and status["planId"] == pid,
             "changed plan",
         )
-        backup = item["parameters"].get("radixBackupPlanId")
-        check_plan(status, env, work["targets"][name], backup)
+        migrate = item["parameters"].get("radixMigration", False)
+        check_plan(status, env, work["targets"][name], migrate)
         image = status["preconditions"]["currentImage"]
         if image.split("@")[0].endswith(":" + item["parameters"]["imageTag"]):
             require(
-                image.endswith("@" + item["parameters"]["imageDigest"]) and not backup,
+                image.endswith("@" + item["parameters"]["imageDigest"]) and not migrate,
                 "same tag requires independent digest verification",
             )
             continue
@@ -194,7 +189,7 @@ def execute(root, reviewed, approval, read, send):
         with (root / ("submitted-" + name + ".json")).open("x") as f:
             json.dump({"planId": pid, "batch": work["batch"]}, f)
         send({"planId": pid, "planHash": item["planHash"], "confirmationToken": token})
-        deadline = time.monotonic() + (1400 if backup else 150)
+        deadline = time.monotonic() + (1400 if migrate else 150)
         while True:
             status = read("service_upgrade_status", {"planId": pid})
             require(
@@ -312,13 +307,14 @@ if __name__ == "__main__":
 
         root = args.directory
         require(not root.stat().st_mode & 0o077, "private directory required")
+        changed = {}
         if not args.independent:
             _, old = locked(args.previous, historical=True)
             _, new = locked(root)
             changed = migrations(args.repo, old, new)
             require(
-                bool(changed) == bool(args.backup_plan),
-                "check Radix diff and verified backup first",
+                changed or not args.backup_plan,
+                "unexpected backup without migrations",
             )
             if changed:
                 require(
@@ -338,9 +334,9 @@ if __name__ == "__main__":
         with (root / "health.json").open("x") as f:
             json.dump(health, f)
         for name in names:
-            extra = (
-                [args.backup_plan] if name == "radix-app" and args.backup_plan else []
-            )
+            extra = []
+            if name == "radix-app" and changed:
+                extra = [args.backup_plan or "--migrate"]
             daily.operator("alpha", alpha_preview=(root, name, *extra))
     output = daily.operator("alpha", release_review=args)
     if "reviewId" in output:
