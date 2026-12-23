@@ -1,6 +1,6 @@
 ---
 name: lingmind-operator-incident-analysis
-description: Diagnose a LingMind environment incident using the current Operator catalog for environment, capability, workload, pod, event, bounded-log, and rollout evidence.
+description: Diagnose a LingMind environment incident, including suspected node reboots, resource pressure, or simultaneous telemetry gaps, using the current Operator catalog for environment, capability, workload, pod, event, bounded-log, and rollout evidence.
 ---
 
 # LingMind Operator incident analysis
@@ -19,6 +19,11 @@ the minimal failure, route an authorized repair to its owner and verify the orig
    the namespace and workload are independently verified.
 3. Collect environment, Agent capability, service status/diagnostics, workload, safe resource, pod, event,
    bounded-log, and rollout evidence in order.
+   For simultaneous telemetry gaps, cross-service restarts, or suspected node failure, check
+   [node diagnostics](../../references/incident-evidence.md#node-diagnostics) via the first unfiltered
+   `k8s_events_list` page in `default`. Compare `snapshot.startedAt` with the last successful reports, container
+   terminations, kubelet events, and first successful reports after recovery. Separate failures that predate the
+   reboot from the recovery interval. Verify resumed data delivery independently of Pod readiness.
 4. Correlate evidence by workload identity, request ID, and timestamp. For a supplied failure time or trace, query
    logs with a narrow timezone-qualified `sinceTime`/`untilTime` and `traceId`/`requestId` before asking for more
    identifiers. Search the verified gateway and MQTT client separately. Distinguish `scanTruncated` from

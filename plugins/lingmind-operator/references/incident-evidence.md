@@ -54,3 +54,32 @@ inventing evidence. Arbitrary endpoint probes and unbounded historical logs are 
 
 An aggregate Prometheus status is monitoring context. If it disagrees with the selected Environment's Agent-backed
 named-service evidence, report the Prometheus binding or label mismatch and use the Agent result for service truth.
+
+## Node diagnostics
+
+After resolving the active environment and verifying `k8s.events.list`, call `k8s_events_list` with only
+`environmentId` and `namespace="default"`. This namespace holds node events. A supporting Agent includes
+`nodeDiagnostics` on the first page without a label selector or continuation token. No extra tool is needed.
+Follow event pagination separately. If the field is absent, retain the events and report unavailable node
+evidence. Older Agents and namespace-restricted policies may omit it.
+
+Check `nodeDiagnostics.status` and `nodeDiagnostics.truncated` independently of event coverage. The Agent checks
+up to four nodes within a shared four-second budget. Match each entry in `nodes` to the affected workload's
+node before attributing a restart. If placement is unknown, report that uncertainty.
+
+- Read `conditions` for readiness, network availability, and memory, disk and PID pressure. A condition's
+  `changedAt` records a transition. Use `snapshot.startedAt` for the node start time. Distinguish it from
+  kubelet startup and container restart times. Align all evidence in the same timezone.
+- For a successful `snapshot`, report current CPU (`UsageNanoCores` divided by 1e9 gives cores), memory and
+  filesystem samples with their own timestamps and units. Missing values are unknown. Current readings cannot
+  rule out earlier resource exhaustion.
+- Check `currentBoot` and `previousBoot` separately. Each samples up to 300 lines and 256 KiB across kubelet,
+  containerd and systemd-logind. When status is `sampled`, report `lines`, `signalCounts` and `lastMatchUTC`.
+  Short timestamps omit the year. Counts represent keyword matches and may repeat a single event.
+- `html_instead_of_journal` means the endpoint returned a web page. `empty`, `journal_not_found`,
+  `boot_not_found` and `no_parseable_records` provide no usable records. Report `denied`, `not_found`,
+  `size_limit` and `unavailable` as coverage gaps for the affected source. Do not retry through other access paths.
+
+Distinguish a confirmed reboot from its trigger. A missing shutdown signal, exit code 255, or a new start time
+alone cannot identify power loss, a kernel crash, or a manual reset. This summary excludes complete kernel
+logs, power-controller records, and historical resource curves. Keep diagnosis read-only.
