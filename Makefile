@@ -25,6 +25,7 @@ test-generated-sdks:
 	cd generated/java && bash ./gradlew compileJava
 
 validate-plugins:
+	$(PYTHON) scripts/test-operator-preflight.py
 	node scripts/test-dsh-plugin.mjs
 	$(PYTHON) scripts/render-agent-plugins.py --check
 	$(PYTHON) scripts/test-agent-distribution.py

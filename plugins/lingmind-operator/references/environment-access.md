@@ -2,9 +2,7 @@
 
 Read [Operator Agent binding](./agent-binding.md) before any target-specific observation or operation.
 
-The global Operator connection can reach several environments. Discovery uses `operator_capabilities_list` and
-`environments_list` without a target; every target-specific call after selection is bound to one explicit
-`environmentId`.
+The global Operator connection can reach several environments. Use `environments_list` for discovery. After selection, pass `environmentId` to `operator_capabilities_list` when its schema supports it. Without this field the result is a static catalog only. Verify target prerequisites separately on older hosts.
 
 ## Selection
 
