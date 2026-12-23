@@ -1,10 +1,8 @@
-"""Read-only CI and registry evidence for a coordinated main release."""
+"""Deployment artifact verification for a coordinated main release."""
 
 import argparse
-import base64
 import hashlib
 import json
-import os
 import re
 import subprocess
 import urllib.error
@@ -71,77 +69,14 @@ def require(condition, label):
         raise ValueError(label)
 
 
-def collect(pair):
-    s, sha = pair
-    job = s + "-" + daily.VERSION
-    state = daily.job_state(job)
-    auth = base64.b64encode(
-        (os.environ["JENKINS_USER"] + ":" + os.environ["JENKINS_API_TOKEN"]).encode()
-    ).decode()
-    for item in state["builds"]:
-        if item["building"]:
-            continue
-        n = int(item["number"])
-        url = os.environ["JENKINS_URL"].rstrip("/") + f"/job/{job}/{n}/api/json"
-        with client.open(
-            urllib.request.Request(url, headers={"Authorization": "Basic " + auth}),
-            timeout=20,
-        ) as r:
-            raw = json.load(r)
-        refs = [
-            a["lastBuiltRevision"]
-            for a in raw["actions"]
-            if a.get("lastBuiltRevision") and a.get("_class", "").endswith(".BuildData")
-        ]
-        if not refs or refs[-1]["SHA1"] != sha:
-            continue
-        params = {
-            a["name"]: a["value"]
-            for item in raw["actions"]
-            for a in item.get("parameters", [])
-            if a["name"]
-            in (
-                "BRANCH",
-                "COMPONENT",
-                "RELEASE_VERSION",
-                "DEPLOY",
-                "APEX_ENV_IDS",
-                "IMAGE_TAG",
-            )
-        }
-        tag = f"{daily.VERSION}-b{n}"
-        b = dict(
-            gitCommit=sha,
-            checkoutRefs=[a["name"] for a in refs[-1]["branch"]],
-            parameters=params,
-            buildNumber=n,
-            building=raw["building"],
-            result=raw["result"],
-            imageTag=tag,
-        )
-        if (
-            not daily.matches(b, sha, s)
-            or "refs/remotes/origin/main" not in b["checkoutRefs"]
-        ):
-            continue
-        if not re.search(
-            r"(?<![\w.-])" + re.escape(tag) + r"(?![\w.-])",
-            raw.get("description") or "",
-        ):
-            continue
-        b["registryImages"] = [manifest(r, tag) for r in IMAGES.get(s, [s])]
-        return b
-    return None
-
-
-def validate(commits, builds):
-    require(set(commits) == set(builds) == set(daily.SERVICES), "service set")
+def validate(commits, services):
+    require(set(commits) == set(services) == set(daily.SERVICES), "service set")
     for s, sha in commits.items():
-        b = builds[s]
+        b = services[s]
         require(
             re.fullmatch("[a-f0-9]{40}", sha)
-            and daily.matches(b, sha, s)
-            and "refs/remotes/origin/main" in b["checkoutRefs"],
+            and b["gitCommit"] == sha
+            and re.fullmatch(r"2[.]2-b[1-9][0-9]*", b["imageTag"]),
             s,
         )
         expected = {REGISTRY + r for r in IMAGES.get(s, [s])}
@@ -160,7 +95,7 @@ def validate(commits, builds):
             s + " digest",
         )
     return hashlib.sha256(
-        json.dumps([commits, builds], sort_keys=True, separators=(",", ":")).encode()
+        json.dumps([commits, services], sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
 
 
@@ -189,30 +124,39 @@ def snapshot(pool):
     return dict(zip(daily.SERVICES, pool.map(remote, daily.SERVICES)))
 
 
-def run(mode, root):
-    if mode == "verify":
+def run(mode, root, artifacts=None):
+    require(mode in ("lock", "verify"), "invalid mode")
+    if mode == "lock":
+        require(artifacts is not None, "verified artifact manifest required")
+        services = json.loads(artifacts.read_text())["services"]
+        commits = {name: entry["gitCommit"] for name, entry in services.items()}
+    else:
         commits = json.loads((root / "source-lock.json").read_text())["commits"]
         release = json.loads((root / "release-lock.json").read_text())
-        builds = release["services"]
-        fingerprint = validate(commits, builds)
+        services = release["services"]
+    fingerprint = validate(commits, services)
+    if mode == "verify":
         require(release["batch"] == fingerprint, "lock changed")
+
+    def inspect(i):
+        require(
+            manifest(i["repository"].split("/")[-1], i["imageTag"]) == i,
+            "registry drift",
+        )
+
     with ThreadPoolExecutor(4) as pool:
-        latest = snapshot(pool)
+        require(snapshot(pool) == commits, "main drift")
+        images = [i for b in services.values() for i in b["registryImages"]]
+        list(pool.map(inspect, images))
         if mode == "lock":
-            commits = latest
-            builds = dict(zip(commits, pool.map(collect, commits.items())))
-            missing = [s for s, b in builds.items() if not b]
-            if missing:
-                raise ValueError("No verified main build: " + ",".join(missing))
-            fingerprint = validate(commits, builds)
-            require(commits == snapshot(pool), "main drift")
+            require(snapshot(pool) == commits, "main drift")
             root.mkdir(mode=0o700, parents=True, exist_ok=False)
             for filename, data in [
                 ("source-lock.json", dict(commits=commits)),
                 (
                     "release-lock.json",
                     dict(
-                        services=builds,
+                        services=services,
                         batch=fingerprint,
                         createdAt=datetime.now(timezone.utc).isoformat(),
                     ),
@@ -220,23 +164,9 @@ def run(mode, root):
             ]:
                 with (root / filename).open("x") as f:
                     json.dump(data, f, indent=2)
-        else:
-            require(latest == commits, "main drift")
-
-            def inspect(i):
-                require(
-                    manifest(i["repository"].split("/")[-1], i["imageTag"]) == i,
-                    "registry drift",
-                )
-
-            list(
-                pool.map(
-                    inspect, [i for b in builds.values() for i in b["registryImages"]]
-                )
-            )
     print(
         json.dumps(
-            dict(batch=fingerprint, tags={s: b["imageTag"] for s, b in builds.items()})
+            dict(batch=fingerprint, tags={s: b["imageTag"] for s, b in services.items()})
         )
     )
 
@@ -245,9 +175,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["lock", "verify"])
     p.add_argument("directory", type=Path)
+    p.add_argument("--artifacts", type=Path)
     a = p.parse_args()
     try:
-        run(a.mode, a.directory)
+        run(a.mode, a.directory, a.artifacts)
     except Exception as e:
         raise SystemExit(
             str(e)

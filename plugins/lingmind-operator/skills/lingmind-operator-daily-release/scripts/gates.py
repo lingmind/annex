@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -295,9 +296,10 @@ if __name__ == "__main__":
     if args.approved_review or args.prepare:
         subprocess.run(
             [
-                "bash",
-                str(Path(__file__).with_name("ci.sh")),
-                "verify-lock",
+                sys.executable,
+                "-B",
+                str(Path(__file__).with_name("release.py")),
+                "verify",
                 str(args.directory),
             ],
             check=True,

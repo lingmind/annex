@@ -38,7 +38,7 @@ Operator token 不能用于业务环境 Phoenix MCP，标准插件 token 也不�
 
 ## Skills
 
-- `lingmind-operator-daily-release`：本机工作日业务升级预检、受限 Jenkins 构建和分批验收。
+- `lingmind-operator-daily-release`：本机工作日业务升级预检和分批验收。
 
 - `lingmind-operator-environment-context`：发现、选择和核验有效环境。
 - `lingmind-operator-observe`：收集环境、服务、事件和日志证据。
