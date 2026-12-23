@@ -146,7 +146,7 @@ ensure_helm() {
   export PATH="$tmp/linux-$arch:$PATH"
 }
 case $mode in install|check|offline)
-  echo "[inference] 安装脚本 1.0.12" >&2
+  echo "[inference] 安装脚本 1.0.13" >&2
   select_cluster ;;
 esac
 ensure_helm

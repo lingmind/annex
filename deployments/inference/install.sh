@@ -3,8 +3,8 @@ set -euo pipefail
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 chart=${CHART:-$here/chart}
-if [[ -z ${CHART:-} && -f "$here/lingmind-inference-1.0.12.tgz" ]]; then
-  chart="$here/lingmind-inference-1.0.12.tgz"
+if [[ -z ${CHART:-} && -f "$here/lingmind-inference-1.0.13.tgz" ]]; then
+  chart="$here/lingmind-inference-1.0.13.tgz"
 fi
 release=${RELEASE:-inference}
 namespace=${NAMESPACE:-lingmind}

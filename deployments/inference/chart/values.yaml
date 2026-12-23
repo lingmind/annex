@@ -8,8 +8,8 @@ images:
   redis: harbor.lingmind.cn/library/redis:7-alpine@sha256:d75af8772af3e82d814b275ecd50ee2ec42f680c8b3480f5ed739bcef01fb5e8
   flux: harbor.lingmind.cn:8443/lingmind/flux:2.2-b1542@sha256:89a1e31853089adb3f66a78e350a8ea6045d1bfb7e49c85d4bc6e351bc9048ea
   radix: harbor.lingmind.cn/lingmind/radix:2.2-b760@sha256:efd785188fc0c76dc358d2f1ff84a55119c96f006e47854d234b7b98d111c249
-  onyx: harbor.lingmind.cn/lingmind/onyx:2.2-b1584@sha256:8ac83a3d10e02c3ac0663b8d563dc437f93d3744eefb0621d5810145e1d0b0ed
-  cortex-infer: harbor.lingmind.cn/lingmind/cortex-infer:2.2-b689@sha256:326385336b23c3457cd51f5f15e14caaa473924619613115361e8aaf44d8406b
+  onyx: harbor.lingmind.cn/lingmind/onyx:2.2-b1586@sha256:450bcd63a9ece92dcc1412a17b82fe0ef624eb541f8ae3f4e1c2021cb9fe211d
+  cortex-infer: harbor.lingmind.cn/lingmind/cortex-infer:2.2-b692@sha256:9b5f8bffd692b4b6e808f43009432b2bdda09183bf78fdbf3c3b4fb21b657df7
 
 # Use the 180 Apex gateway. Supply the target Platform environment ID per site.
 apex:

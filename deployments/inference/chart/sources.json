@@ -16,15 +16,15 @@
   "onyx": {
     "repository": "onyx",
     "branch": "main",
-    "commit": "235aed17636e4dada0e0b792baf0865faa6cd9a8",
-    "image": "harbor.lingmind.cn/lingmind/onyx:2.2-b1584@sha256:8ac83a3d10e02c3ac0663b8d563dc437f93d3744eefb0621d5810145e1d0b0ed",
-    "build": "https://jenkins.lingmind.cn/job/onyx-2.2/1584/"
+    "commit": "d9c24a75e571b8f54751340269197f2a1ef574e8",
+    "image": "harbor.lingmind.cn/lingmind/onyx:2.2-b1586@sha256:450bcd63a9ece92dcc1412a17b82fe0ef624eb541f8ae3f4e1c2021cb9fe211d",
+    "build": "https://jenkins.lingmind.cn/job/onyx-2.2/1586/"
   },
   "cortex-infer": {
     "repository": "cortex",
     "branch": "main",
-    "commit": "c1e85ff7c5eb84da2cee79ca76245f8cc3e10aab",
-    "image": "harbor.lingmind.cn/lingmind/cortex-infer:2.2-b689@sha256:326385336b23c3457cd51f5f15e14caaa473924619613115361e8aaf44d8406b",
-    "build": "https://jenkins.lingmind.cn/job/cortex-2.2/689/"
+    "commit": "064006d8345c4a0fc462d0199a2e1527784ee95f",
+    "image": "harbor.lingmind.cn/lingmind/cortex-infer:2.2-b692@sha256:9b5f8bffd692b4b6e808f43009432b2bdda09183bf78fdbf3c3b4fb21b657df7",
+    "build": "https://jenkins.lingmind.cn/job/cortex-2.2/692/"
   }
 }

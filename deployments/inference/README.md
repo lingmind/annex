@@ -1,6 +1,8 @@
-# LingMind 独立推理平台 1.0.12
+# LingMind 独立推理平台 1.0.13
 
-2026-12-22 从四个 main 提交对应的 Jenkins 镜像打包。sources.json 记录提交、构建链接、镜像标签和推送摘要。这里交付 Helm Chart 和脚本，K3s 由现场提供，镜像从 Harbor 拉取。默认安装本地 PostgreSQL、Redis，模型和旧业务数据需另行恢复。
+1.0.13 将 Cortex Infer 更新至 2.2-b692，包含原始 SEI 数据透传和 SAM3 的 CUDA 预热显存优化。Onyx 同步更新至 2.2-b1586，用于解析新格式。离线升级请同时预载这两个镜像。Flux、Radix 和资源默认值保持不变。
+
+sources.json 记录提交、构建链接、镜像标签和推送摘要。这里交付 Helm Chart 和脚本，K3s 由现场提供，镜像从 Harbor 拉取。默认安装本地 PostgreSQL、Redis，模型和旧业务数据需另行恢复。
 
 ## 1.0.5 命名空间与升级
 
