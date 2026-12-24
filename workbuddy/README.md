@@ -7,7 +7,7 @@
 | 资产 | 版本 | 编辑入口 | 平台手填项 |
 | --- | --- | --- | --- |
 | [Buddy 应用](https://open.workbuddy.cn/buddy-app/all) | v2 | [首页、模式、场景与授权](app/industry-config.json) · [市场与简介](app/market.json) | 导入 app.zip 后复核基础信息和服务类目 |
-| [连接器](https://open.workbuddy.cn/connector/all) | 1.8.2 | [描述、示例、OAuth 参数](connector-meta.json) · [名称与图标](../plugins/lingmind/plugin.json) | 服务类目、可见范围、开发自测与评测授权 |
+| [连接器](https://open.workbuddy.cn/connector/all) | 1.8.2 | [描述、示例、OAuth 参数](connector-meta.json) · [名称与图标](../plugins/apps/lingmind/plugin.json) | 服务类目、可见范围、开发自测与评测授权 |
 | [巡检技能](https://open.workbuddy.cn/skill/all) | 1.8.2 | [双语名称与描述](skill-frontmatter.yml) · [版本](console.json) | 数据分析、免费、单独上传 logo.png |
 | [小凌专家](https://open.workbuddy.cn/expert/all) | 1.0.1 | [职称、介绍、标签、快捷提问](expert.json) · [角色提示词](expert-intro.md) | 数据智能、免费 |
 

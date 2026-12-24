@@ -1,0 +1,46 @@
+{
+  "author": {
+    "name": "LingMind",
+    "url": "https://lingmind.cn"
+  },
+  "description": "连接 LingMind，查询项目与业务数据，处理任务、设备与日常工作。",
+  "homepage": "https://lingmind.cn",
+  "keywords": [
+    "lingmind",
+    "iot",
+    "operations",
+    "mcp"
+  ],
+  "license": "MIT",
+  "name": "lingmind",
+  "repository": "https://github.com/lingmind/annex",
+  "version": "1.8.1",
+  "interface": {
+    "brandColor": "#1677FF",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "category": "Business & Operations",
+    "composerIcon": "./assets/lingmind-logo-256.png",
+    "defaultPrompt": [
+      "List active alerts in my LingMind project",
+      "Find an inspection mission and inspect its replay",
+      "Generate a wayline and review its mission settings"
+    ],
+    "developerName": "LingMind",
+    "displayName": "LingMind",
+    "logo": "./assets/lingmind-logo-256.png",
+    "longDescription": "连接你的 LingMind 工作环境，查看项目、设备、任务和告警，处理业务数据并生成报告。重要操作会在执行前请求确认。",
+    "shortDescription": "连接 LingMind 工作环境",
+    "websiteURL": "https://lingmind.cn"
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/lingmind-setup/SKILL.md"
+    }
+  },
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

@@ -16,9 +16,13 @@ def release():
     return value
 
 
+def app_source(plugin):
+    return plugin.parent / "apps/lingmind" if plugin.name == "lingmind" else plugin
+
+
 def sync_manifests(*, check=False):
     metadata = release()
-    paths = [(name, ROOT / "plugins" / name / "plugin.json") for name in metadata["plugins"]]
+    paths = [(name, app_source(ROOT / "plugins" / name) / "plugin.json") for name in metadata["plugins"]]
     paths.append(("lingmind-annex", ROOT / "package.json"))
     for name, path in paths:
         manifest = json.loads(path.read_text())
@@ -29,6 +33,25 @@ def sync_manifests(*, check=False):
         if not check:
             manifest["version"] = metadata["version"]
             path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+
+    # GitHub installs the native manifest directly. Keep presentation and skills
+    # identical to the account package, with no App dependency in the checkout.
+    plugin = ROOT / "plugins/lingmind"
+    native = json.loads((app_source(plugin) / "plugin.json").read_text())
+    del native["$schema"]
+    host = native.pop("extensions")["com.openai"]
+    native["interface"] = host["interface"]
+    native["extensions"] = {"com.openai": {"onboardingSkill": host["onboardingSkill"]}}
+    native["skills"] = "./skills"
+    native["mcpServers"] = "./.mcp.json"
+    target = plugin / ".codex-plugin/plugin.json"
+    rendered = json.dumps(native, ensure_ascii=False, indent=2) + "\n"
+    if check:
+        if target.read_text() != rendered:
+            raise ValueError("Codex manifest drift: run make render-agent-plugins")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered)
 
     version = metadata["version"]
     lock_path = ROOT / "package-lock.json"

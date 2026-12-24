@@ -45,8 +45,10 @@ Do not include tokens, credentials, signed URLs, hidden fields, or raw unbounded
 
 Run the bundled renderer from this skill directory:
 
+Use a Python environment with Pillow and tzdata, a writable input and output path, and a Chinese font (Microsoft YaHei on Windows).
+
 ```bash
-python3 scripts/render_daily_report.py /tmp/lingmind-daily-report.json --out-dir "$HOME/Desktop"
+python scripts/render_daily_report.py lingmind-daily-report.json --out-dir reports
 ```
 
 It writes one of:

@@ -1,0 +1,26 @@
+name: Codex plugin
+on:
+  pull_request:
+    paths:
+      - '.agents/plugins/**'
+      - 'plugins/lingmind/**'
+      - '.github/workflows/codex.yml'
+      - 'scripts/test-codex-install.ps1'
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global @openai/codex@0.180.0
+      - shell: pwsh
+        run: ./scripts/test-codex-install.ps1

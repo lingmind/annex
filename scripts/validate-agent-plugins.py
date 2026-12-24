@@ -11,7 +11,7 @@ from typing import Any
 
 import yaml
 
-from agent_release import release
+from agent_release import app_source, release
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +57,7 @@ def inspect_json_secrets(value: Any, path: Path, trail: tuple[str, ...] = ()) ->
 
 def validate_manifest(plugin_name: str) -> None:
     plugin = ROOT / "plugins" / plugin_name
-    manifest = load_json(plugin / "plugin.json")
+    manifest = load_json(app_source(plugin) / "plugin.json")
     if manifest.get("name") != plugin_name:
         fail(f"manifest name mismatch for {plugin_name}")
     if manifest.get("version") != release()["version"]:
@@ -65,7 +65,7 @@ def validate_manifest(plugin_name: str) -> None:
     openai = manifest.get("extensions", {}).get("com.openai", {})
     if openai.get("apps") != "./.app.json":
         fail(f"registered App declaration is missing for {plugin_name}")
-    apps = load_json(plugin / ".app.json").get("apps", {})
+    apps = load_json(app_source(plugin) / ".app.json").get("apps", {})
     if set(apps) != {plugin_name} or not apps[plugin_name].get("id", "").startswith("asdk_app_") or apps[plugin_name].get("required") is not True:
         fail(f"a single registered App is required for {plugin_name}")
     interface = openai.get("interface", {})

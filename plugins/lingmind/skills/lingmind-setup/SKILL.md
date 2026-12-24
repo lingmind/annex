@@ -8,9 +8,16 @@ description: Connect a LingMind business environment in the current Agent throug
 Installation and environment authorization are separate. Ask for the exact environment code if missing;
 never assume beta or sandbox. Use the installed host adapter's connection flow:
 
-- Codex / ChatGPT App: use the existing LingMind App Connect/Add account interface. Enter the code at
+- Codex GitHub plugin (`lingmind@lingmind-annex`): use Codex's native OAuth login for the
+  plugin server `lingmind` (`codex mcp login lingmind`). For an additional environment,
+  first inspect configured names with `codex mcp list`. Have the user authorize a new, unused
+  server with `codex mcp add lingmind-<code> --url https://connect.lingmind.cn/mcp`.
+  Use only a simple alphanumeric or hyphenated alias. Never overwrite a name or reauthorize a
+  different environment's connection. Enter the exact code in the browser and verify the returned
+  profile before using that server. Never request callback URLs or credentials in chat.
+- Codex / ChatGPT account App: use the existing LingMind App Connect/Add account interface. Enter the code at
   `https://connect.lingmind.cn`, then complete that environment's independent browser login and consent.
-  Do not create native MCP servers or a same-name wrapper to bypass an unavailable App.
+  Keep this account App separate from the GitHub installation.
 - WorkBuddy: use the installed `lingmind-<code>` remote MCP connection and the host OAuth interface.
   A missing connection requires the documented Annex installation command with the code.
 - Doubao: register the installer-provided HTTP connector fields through the supported custom-connector UI,

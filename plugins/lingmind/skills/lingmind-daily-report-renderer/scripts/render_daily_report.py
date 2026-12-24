@@ -31,7 +31,10 @@ CHINA_TZ = ZoneInfo("Asia/Shanghai")
 DEFAULT_CAMERA_OFFLINE_REASON = "待补充"
 MIN_PAST_DAY_OFFLINE_SECONDS = 10 * 60
 
+WINDOWS_FONTS = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 FONT_REGULAR_CANDIDATES = [
+    str(WINDOWS_FONTS / "msyh.ttc"),
+    str(WINDOWS_FONTS / "simsun.ttc"),
     "/System/Library/Fonts/STHeiti Light.ttc",
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/System/Library/Fonts/Supplemental/Songti.ttc",
@@ -41,6 +44,8 @@ FONT_REGULAR_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
 FONT_BOLD_CANDIDATES = [
+    str(WINDOWS_FONTS / "msyhbd.ttc"),
+    str(WINDOWS_FONTS / "simhei.ttf"),
     "/System/Library/Fonts/STHeiti Medium.ttc",
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",

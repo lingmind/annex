@@ -34,7 +34,7 @@ SETUP, OAUTH, RELEASE = module("setup-agent"), module("agent-oauth"), module("re
 class AgentDistributionTests(unittest.TestCase):
     def test_release_detects_and_repairs_lock_and_installation_drift(self):
         with tempfile.TemporaryDirectory() as tmp, patch("agent_release.ROOT", Path(tmp)):
-            for filename in ("plugins/release.json", "plugins/lingmind/plugin.json",
+            for filename in ("plugins/release.json", "plugins/apps/lingmind/plugin.json", "plugins/lingmind/.codex-plugin/plugin.json",
                              "plugins/lingmind-operator/plugin.json", "package.json", "package-lock.json",
                              "README.md", "docs/agent-distribution.md", "docs/dsh-quick-start.md",
                              "plugins/lingmind/README.md"):
@@ -55,10 +55,14 @@ class AgentDistributionTests(unittest.TestCase):
             root = Path(temporary)
             source = root / "lingmind"
             shutil.copytree(ROOT / "plugins/lingmind", source, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            binding = root / "apps/lingmind"
+            shutil.copytree(ROOT / "plugins/apps/lingmind", binding)
             target = RELEASE.package_plugin(source, root / "output")
             with ZipFile(target) as archive:
-                self.assertEqual(archive.read("plugin.json"), (source / "plugin.json").read_bytes())
-                self.assertEqual(archive.read(".app.json"), (source / ".app.json").read_bytes())
+                self.assertEqual(archive.read("plugin.json"), (binding / "plugin.json").read_bytes())
+                self.assertEqual(archive.read(".app.json"), (binding / ".app.json").read_bytes())
+                self.assertNotIn(".mcp.json", archive.namelist())
+                self.assertNotIn(".codex-plugin/plugin.json", archive.namelist())
                 for path in (source / "skills").rglob("*"):
                     if path.is_file():
                         self.assertEqual(archive.read(path.relative_to(source).as_posix()), path.read_bytes())

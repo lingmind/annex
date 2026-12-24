@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from agent_release import ROOT, release, sync_manifests
+from agent_release import ROOT, app_source, release, sync_manifests
 
 
 def write_entry(archive, name, content):
@@ -21,10 +21,10 @@ def write_entry(archive, name, content):
 
 
 def package_plugin(source, output):
-    manifest = json.loads((source / "plugin.json").read_text())
+    manifest = json.loads((app_source(source) / "plugin.json").read_text())
     if manifest["version"] != release()["version"] or manifest["name"] != source.name:
         raise ValueError("Plugin identity/version must match the canonical release")
-    apps = json.loads((source / ".app.json").read_text())
+    apps = json.loads((app_source(source) / ".app.json").read_text())
     if set(apps.get("apps", {})) != {source.name}:
         raise ValueError("Each product must reference its single registered App")
     binding = apps["apps"][source.name]
@@ -33,13 +33,18 @@ def package_plugin(source, output):
     output.mkdir(parents=True, exist_ok=True)
     target = output / f"{source.name}-{manifest['version']}.zip"
     with ZipFile(target, "w", compression=ZIP_DEFLATED) as archive:
+        for filename in ("plugin.json", ".app.json"):
+            path = app_source(source) / filename
+            if path.is_symlink():
+                raise ValueError("Agent releases cannot include symlinks")
+            write_entry(archive, filename, path.read_bytes())
         for path in sorted(source.rglob("*")):
             relative = path.relative_to(source)
             if path.is_symlink():
                 raise ValueError("Agent releases cannot include symlinks")
             if not path.is_file() or "__pycache__" in relative.parts or path.suffix == ".pyc":
                 continue
-            if relative.parts[0] in {"assets", "references", "skills"} or str(relative) in {"plugin.json", ".app.json"}:
+            if relative.parts[0] in {"assets", "references", "skills"}:
                 write_entry(archive, relative.as_posix(), path.read_bytes())
     return target
 
