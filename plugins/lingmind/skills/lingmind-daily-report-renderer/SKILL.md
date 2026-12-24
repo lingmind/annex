@@ -53,8 +53,8 @@ python scripts/render_daily_report.py lingmind-daily-report.json --out-dir repor
 
 It writes one of:
 
-- `~/Desktop/uav-daily-report.png`
-- `~/Desktop/camera-daily-report.png`
+- `reports/uav-daily-report.png`
+- `reports/camera-daily-report.png`
 
 Inspect the generated image before delivery. Verify title/date, report window, counts, abnormal items,
 department grouping, offline durations, reason wording, and legibility. Return the exact local image path.

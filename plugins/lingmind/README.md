@@ -1,7 +1,7 @@
 # LingMind plugin
 
 面向 LingMind 业务用户的标准 Agent 插件。`skills/`、`references/` 和 `assets/` 是所有宿主的共同来源。
-Codex / ChatGPT 通过已注册的 LingMind App 安装，其他 Agent 使用同一发布流程生成的宿主适配包。
+本地 Codex 可从 GitHub 安装并使用原生 OAuth，账号版 Codex / ChatGPT 通过已注册的 LingMind App 安装，其他 Agent 使用同一发布流程生成的宿主适配包。
 接入说明见 [Agent 分发与接入](../../docs/agent-distribution.md)。
 
 DSH 用户可直接阅读 [快速安装 LingMind 与 LingMind Operator](../../docs/dsh-quick-start.md)：在“插件 → 添加插件”中粘贴 `github:lingmind/annex#v1.8.1`，完成业务环境的浏览器授权，再用只读请求验证连接。该安装包同时包含 Operator；只使用业务功能时可关闭其组件。
@@ -25,7 +25,7 @@ Onyx、Vertex 等业务所有者发布工具及公开 DTO；Phoenix 负责认证
 所有查询继承插件当前登录用户的 token、可访问项目和实时 Access Policy。Phoenix 使用的服务账号只负责
 服务间传输，不会赋予登录用户额外权限。
 
-Codex 的 `.app.json` 声明唯一已注册 App；宿主管理连接与 OAuth。
+GitHub 版由 `.codex-plugin/plugin.json` 引用 `.mcp.json`，使用 Codex 管理的独立授权。账号 App 绑定只在生成平台 ZIP 时加入。
 其他 Agent 的安装器只处理必需的本地适配。插件包不保存 client secret 或用户 token。
 
 ## Skills

@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import tempfile
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -22,7 +23,7 @@ MIN_CAMERA_HEIGHT = 1920
 PADDING = 44
 CARD_GAP = 24
 DEFAULT_OUTPUT_DIR = Path.home() / "Desktop"
-DEFAULT_META_DIR = Path("/tmp/ops-daily-report-renderer/meta")
+DEFAULT_META_DIR = Path(tempfile.gettempdir()) / "ops-daily-report-renderer" / "meta"
 DEFAULT_REPORT_TITLE = "无人机每日运维报告"
 DEFAULT_CAMERA_REPORT_TITLE = "摄像头每日运维报告"
 FINAL_REPORT_FILENAME = "uav-daily-report.png"
