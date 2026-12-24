@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import tempfile
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -22,7 +23,7 @@ MIN_CAMERA_HEIGHT = 1920
 PADDING = 44
 CARD_GAP = 24
 DEFAULT_OUTPUT_DIR = Path.home() / "Desktop"
-DEFAULT_META_DIR = Path("/tmp/ops-daily-report-renderer/meta")
+DEFAULT_META_DIR = Path(tempfile.gettempdir()) / "ops-daily-report-renderer" / "meta"
 DEFAULT_REPORT_TITLE = "无人机每日运维报告"
 DEFAULT_CAMERA_REPORT_TITLE = "摄像头每日运维报告"
 FINAL_REPORT_FILENAME = "uav-daily-report.png"
@@ -31,7 +32,10 @@ CHINA_TZ = ZoneInfo("Asia/Shanghai")
 DEFAULT_CAMERA_OFFLINE_REASON = "待补充"
 MIN_PAST_DAY_OFFLINE_SECONDS = 10 * 60
 
+WINDOWS_FONTS = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 FONT_REGULAR_CANDIDATES = [
+    str(WINDOWS_FONTS / "msyh.ttc"),
+    str(WINDOWS_FONTS / "simsun.ttc"),
     "/System/Library/Fonts/STHeiti Light.ttc",
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/System/Library/Fonts/Supplemental/Songti.ttc",
@@ -41,6 +45,8 @@ FONT_REGULAR_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
 FONT_BOLD_CANDIDATES = [
+    str(WINDOWS_FONTS / "msyhbd.ttc"),
+    str(WINDOWS_FONTS / "simhei.ttf"),
     "/System/Library/Fonts/STHeiti Medium.ttc",
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",

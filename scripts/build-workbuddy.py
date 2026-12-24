@@ -61,7 +61,7 @@ def build_expert():
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     build_expert()
-    plugin = json.loads((PLUGIN / "plugin.json").read_text())
+    plugin = json.loads((ROOT / "plugins/apps/lingmind/plugin.json").read_text())
     app = ROOT / "workbuddy/app"
     template = json.loads((app / "industry-config.json").read_text())["templateId"]
     with ZipFile(OUT / "app.zip", "w", ZIP_DEFLATED) as archive:

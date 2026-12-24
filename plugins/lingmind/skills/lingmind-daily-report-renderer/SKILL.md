@@ -45,14 +45,16 @@ Do not include tokens, credentials, signed URLs, hidden fields, or raw unbounded
 
 Run the bundled renderer from this skill directory:
 
+Use a Python environment with Pillow and tzdata, a writable input and output path, and a Chinese font (Microsoft YaHei on Windows).
+
 ```bash
-python3 scripts/render_daily_report.py /tmp/lingmind-daily-report.json --out-dir "$HOME/Desktop"
+python scripts/render_daily_report.py lingmind-daily-report.json --out-dir reports
 ```
 
 It writes one of:
 
-- `~/Desktop/uav-daily-report.png`
-- `~/Desktop/camera-daily-report.png`
+- `reports/uav-daily-report.png`
+- `reports/camera-daily-report.png`
 
 Inspect the generated image before delivery. Verify title/date, report window, counts, abnormal items,
 department grouping, offline durations, reason wording, and legibility. Return the exact local image path.

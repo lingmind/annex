@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- Codex 支持从 GitHub 安装完整业务技能，通过 Connect 独立授权和切换环境。
+
 - 工作日发布和批次验收由独立的 30-lingmind-devops-cicd 技能提供。Operator 保留通用的部署、观测、诊断和备份能力。
 
 ## 1.8.1

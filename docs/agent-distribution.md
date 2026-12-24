@@ -9,7 +9,8 @@ Annex 维护一份共享插件内容、一个版本来源和一个发布入口�
 
 | 平台 | 目标入口 | 当前源码提供的能力 | 尚未完成 |
 | --- | --- | --- | --- |
-| Codex / ChatGPT | 已有 LingMind / LingMind Operator App | 保持已有 App 身份，生成平台更新包 | 新版本上传、平台审核与本地/云端验收 |
+| Codex 本地 | [GitHub 插件市场](codex.md) | 全部业务技能和原生 HTTP MCP，按连接独立授权 | 用户在浏览器登录并核验目标环境 |
+| Codex / ChatGPT 账号版 | 已有 LingMind / LingMind Operator App | 保持已有 App 身份，生成平台更新包 | 新版本上传、平台审核与本地/云端验收 |
 | DSH | GitHub 原生 bundle；可选自定义市场索引 | 根 `package.json` 声明 `dsh.bundle`；一次安装加载两个独立插件，分别挂载 Skills、准备 OAuth 运行时并引导登录 | 市场索引静态托管；其他 DSH 版本仍需对应宿主验收 |
 | WorkBuddy | GitHub 安装命令及[开放平台发布流程](workbuddy.md) | npm/GitHub 包提供安装命令，自动合并 Skills 与 MCP 配置 | 宿主验收；原生市场上架与连接器资格 |
 | 豆包 | GitHub 安装命令；最终使用工作伙伴/连接器市场 | 自动安装共享 Skills，输出需要的连接信息 | 尚无已核验的连接器自动注册接口，首次 UI 注册仍是缺口；不能宣称一键完成 |
@@ -19,7 +20,7 @@ WorkBuddy 的技能市场和连接器是独立入口，上架 Skill 不代表自
 
 ## GitHub 安装
 
-以下命令使用不可变版本标签。升级时替换为已发布的新版本标签。
+Codex 的 GitHub 市场安装跟踪默认分支，详见 [Codex 安装指南](codex.md)。以下 DSH 等命令使用不可变版本标签。升级时替换为已发布的新版本标签。
 
 DSH 支持 `>=0.2.1-rc.5 <0.3.0`（包含 `0.2.1` 稳定版）。
 使用其原生插件管理器安装；桌面版的 profile 为 `desktop`，命令行 Web 版为 `web`：
