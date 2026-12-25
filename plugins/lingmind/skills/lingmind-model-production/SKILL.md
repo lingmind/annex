@@ -1,6 +1,6 @@
 ---
 name: lingmind-model-production
-description: 在 LingMind 采集筛选样本、管理数据集和逐图标注，封版后训练评估，交付模型版本、产物与正式测试指标。
+description: 在 LingMind 按原始媒体 ID 定向采集、持续采集和筛选样本、管理数据集和逐图标注，封版后训练评估，交付模型版本、产物与正式测试指标。
 ---
 
 # 模型生产
@@ -17,3 +17,11 @@ description: 在 LingMind 采集筛选样本、管理数据集和逐图标注，
 | 评估与交付 | 绑定产出的模型版本和正式测试分区，跟踪评估运行。检测模型报 mAP50、mAP50–95、precision、recall 和实际样本数，并核对 test 分区。按需读取模型版本与真实产物。 |
 
 每次提交沿用[异步任务规则](../../references/async-jobs.md)。数据集和封版工具可用时，训练、评估和标注仍需各自的任务工具。逐图验收的完成度由逐图清单、回读与分区对账证明。
+
+## 按媒体 ID 定向采集
+
+用户指定一批原始媒体时，创建一次性任务，无需启用持续采集器。先核对目标连接发布的动作和参数。若未发布定向采集，说明缺失的动作，避免改用持续采集器。
+
+1. 在目标项目用 `model_read` 的 `collection_sources_list` 核对来源。保持目标连接的 `envCode`，将来源填入 `job.source_environment_ref`。核对 `job.source_media_ids` 为同一来源的原始媒体文档 ID，每次提交 1 至 100 个互不重复的 ID。按用户要求设置 `job.tag_names` 和视频压缩选项。
+2. 用 `model_execute` 的 `collection_jobs_create` 提交 `job` 和 `requestId`。同一请求重试时复用原键和参数。保存返回的 `job_id`。
+3. 将 `job_id` 作为 `jobId`，用 `model_read` 的 `collection_jobs_get` 跟踪进度，再用 `collection_job_records_list` 按来源媒体 ID 核对资产、失败原因和下次重试时间。区分新采集、复用和失败，单独说明仍待重试的记录。
