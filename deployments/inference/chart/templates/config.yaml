@@ -1,0 +1,83 @@
+{{- if not .Values.inferOnly }}
+{{- $prefix := .Release.Name -}}
+{{- if and (not .Values.database.host) (or (ne (int .Values.database.port) 5432) .Values.database.ssl) }}{{ fail "Local PostgreSQL requires port 5432 without TLS" }}{{ end -}}
+{{- if and (not .Values.redis.host) (ne (int .Values.redis.port) 6379) }}{{ fail "Local Redis requires port 6379" }}{{ end -}}
+{{- $login := .Values.authentication.login -}}
+{{- if not (has $login.type (list "phoenix" "embedded")) }}{{ fail "login.type must be phoenix or embedded" }}{{ end -}}
+{{- $embedded := eq $login.type "embedded" -}}
+{{- $auth := .Values.authentication -}}
+{{- $distinct := ne (trimSuffix "/" (default $auth.services.issuer $auth.users.issuer)) (trimSuffix "/" $auth.services.issuer) -}}
+{{- if and $auth.users.issuer (not $distinct) (ne $auth.services.issuer $auth.users.issuer) }}{{ fail "use the same issuer spelling for shared authentication" }}{{ end -}}
+{{- if and $embedded (not $distinct) }}{{ fail "embedded login requires a separate user issuer" }}{{ end -}}
+{{- if and (not $embedded) $login.hostOrigin }}{{ fail "hostOrigin requires embedded login" }}{{ end -}}
+{{- $origin := ternary $login.hostOrigin $login.endpoint $embedded -}}
+{{- if not (regexMatch "^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$" $origin) }}{{ fail "login requires an HTTPS origin without a path" }}{{ end -}}
+{{- if not (has .Values.authentication.services.clientId (splitList "," .Values.authentication.services.radixAllowedClients)) }}{{ fail "Radix must allow the Onyx client" }}{{ end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $prefix }}-flux
+  namespace: {{ include "inference.namespace" (dict "root" $ "name" "flux") | quote }}
+data:
+  LM_APPLICATION: inference
+  LM_RADIX_UPSTREAM: "http://{{ include "inference.host" (dict "root" $ "name" "radix") }}"
+  LM_ONYX_UPSTREAM: "http://{{ include "inference.host" (dict "root" $ "name" "onyx") }}:8001"
+  {{- if $embedded }}
+  LM_AUTH_PROVIDER: external
+  LM_HOST_ORIGIN: {{ $origin | quote }}
+  {{- else }}
+  LM_AUTH_PROVIDER: lingmind
+  LM_AUTH_UPSTREAM: {{ $origin | quote }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $prefix }}-radix
+  namespace: {{ include "inference.namespace" (dict "root" $ "name" "radix") | quote }}
+data:
+  {{- include "inference.identity" (dict "root" . "name" "radix") | nindent 2 }}
+  NODE_ENV: production
+  HOST: "0.0.0.0"
+  PORT: "1337"
+  START_MODE: start
+  DATABASE_CLIENT: postgres
+  DATABASE_HOST: {{ default (include "inference.host" (dict "root" $ "name" "postgres")) .Values.database.host | quote }}
+  DATABASE_PORT: {{ required "database.port required" .Values.database.port | quote }}
+  DATABASE_NAME: {{ required "database.name required" .Values.database.name | quote }}
+  DATABASE_USERNAME: {{ required "database.username required" .Values.database.username | quote }}
+  DATABASE_SSL: {{ .Values.database.ssl | quote }}
+  REDIS_HOST: {{ default (include "inference.host" (dict "root" $ "name" "redis")) .Values.redis.host | quote }}
+  REDIS_PORT: {{ required "redis.port required" .Values.redis.port | quote }}
+  STRAPI_TELEMETRY_DISABLED: "true"
+  UPLOAD_PROVIDER: local
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $prefix }}-onyx
+  namespace: {{ include "inference.namespace" (dict "root" $ "name" "onyx") | quote }}
+data:
+  {{- include "inference.identity" (dict "root" . "name" "onyx") | nindent 2 }}
+  ENVIRONMENT: prod
+  {{- $apex := .Values.apex }}
+  {{- if not (kindIs "bool" $apex.enabled) }}{{ fail "apex.enabled must be boolean" }}{{ end }}
+  {{- if $apex.enabled }}
+  {{- $url := trimSuffix "/" (required "apex.apiUrl required" $apex.apiUrl) }}
+  {{- if not (regexMatch "^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[1-9][0-9]{0,4})?$" $url) }}
+    {{- fail "apex.apiUrl must be an HTTPS origin without credentials, path, query or fragment" }}
+  {{- end }}
+  {{- if gt (atoi (trimPrefix ":" (regexFind ":[0-9]+$" $url))) 65535 }}{{ fail "invalid Apex port" }}{{ end }}
+  APEX_API_URL: {{ $url | quote }}
+  {{- if not (kindIs "string" $apex.environmentId) }}{{ fail "apex.environmentId must be a string" }}{{ end }}
+  {{- with $apex.environmentId }}
+  {{- if not (regexMatch "^[a-fA-F0-9]{24}$" .) }}
+    {{- fail "apex.environmentId must be a 24-character hexadecimal string" }}
+  {{- end }}
+  APEX_ENVIRONMENT_ID: {{ . | quote }}
+  {{- end }}
+  {{- end }}
+  RADIX_API_URL: "http://{{ include "inference.host" (dict "root" $ "name" "radix") }}"
+  CORTEX_INFER_API_URL: "http://{{ include "inference.host" (dict "root" $ "name" "cortex-infer") }}"
+  REDIS_URL: "redis://{{ default (include "inference.host" (dict "root" $ "name" "redis")) .Values.redis.host }}:{{ .Values.redis.port }}/0"
+{{- end }}

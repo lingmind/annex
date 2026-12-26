@@ -1,0 +1,23 @@
+{{- if not .Values.inferOnly }}
+{{- $claims := list "uploads" }}
+{{- if not .Values.database.host }}{{ $claims = append $claims "postgres" }}{{ end }}
+{{- if not .Values.redis.host }}{{ $claims = append $claims "redis" }}{{ end }}
+{{- range $name := $claims }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  namespace: {{ include "inference.namespace" (dict "root" $ "name" (ternary "radix" $name (eq $name "uploads"))) | quote }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with $.Values.storage.className }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ index $.Values.storage $name | quote }}
+{{- end }}
+{{- end }}

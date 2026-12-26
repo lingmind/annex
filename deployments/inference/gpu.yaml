@@ -1,0 +1,10 @@
+cortex:
+  device: nvidia
+  requests:
+    cpu: "6"
+    memory: 8Gi
+  cpu: "6"
+  memory: 8Gi
+  threads: 4
+worker:
+  concurrency: 4

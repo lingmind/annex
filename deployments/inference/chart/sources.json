@@ -1,0 +1,30 @@
+{
+  "flux": {
+    "repository": "flux",
+    "branch": "main",
+    "commit": "e62fa6e904da41b4889414d41dd1274aa0dfde9f",
+    "image": "harbor.lingmind.cn:8443/lingmind/flux:2.2-b1542@sha256:89a1e31853089adb3f66a78e350a8ea6045d1bfb7e49c85d4bc6e351bc9048ea",
+    "build": "https://jenkins.lingmind.cn/job/flux-2.2/1542/"
+  },
+  "radix": {
+    "repository": "radix",
+    "branch": "main",
+    "commit": "6a9d26e4ccd519bddd12227e7104bbd73927e6fe",
+    "image": "harbor.lingmind.cn/lingmind/radix:2.2-b760@sha256:efd785188fc0c76dc358d2f1ff84a55119c96f006e47854d234b7b98d111c249",
+    "build": "https://jenkins.lingmind.cn/job/radix-2.2/760/"
+  },
+  "onyx": {
+    "repository": "onyx",
+    "branch": "main",
+    "commit": "d9c24a75e571b8f54751340269197f2a1ef574e8",
+    "image": "harbor.lingmind.cn/lingmind/onyx:2.2-b1586@sha256:450bcd63a9ece92dcc1412a17b82fe0ef624eb541f8ae3f4e1c2021cb9fe211d",
+    "build": "https://jenkins.lingmind.cn/job/onyx-2.2/1586/"
+  },
+  "cortex-infer": {
+    "repository": "cortex",
+    "branch": "main",
+    "commit": "064006d8345c4a0fc462d0199a2e1527784ee95f",
+    "image": "harbor.lingmind.cn/lingmind/cortex-infer:2.2-b692@sha256:9b5f8bffd692b4b6e808f43009432b2bdda09183bf78fdbf3c3b4fb21b657df7",
+    "build": "https://jenkins.lingmind.cn/job/cortex-2.2/692/"
+  }
+}
