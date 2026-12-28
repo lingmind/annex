@@ -22,6 +22,7 @@ description: 在 LingMind 按原始媒体 ID 定向采集、按时间点从视�
 
 1. 查 `dataset_versions_list`、`dataset_versions_get_statistics` 和 `annotation_runs_search`。导入封版可直接查看标签统计，不一定有标注批次。按版本分别报告各分区图片数、含目标与空标注图片数、每类覆盖图片和框数。对比同源数据集时按文件校验值去重。
    - 已封版 YOLO 检测包可将类别的 `stable_key` 作为 `labelKey` 再查统计，`inputSize` 可选 512、640（默认）、960、1280。按 `detection_breakdown` 的状态、分区分别报告框数与命中图片数。短边是等比缩放估算，同图可能落在多个框区间，少于 32 像素请直接用 `short_lt_32`。
+   - 用户要求生成或重试时，先查目标封版 `visual=scene`。若状态为 `not_available`、`failed` 或 `partial`，用 `model_execute` 的 `dataset_versions_generate_visual` 传 `datasetId` 和 `versionId` 一次生成三类结果。新封版可自动排队。对 `pending` 只回读统计及 `progress`，完成后核对覆盖数。不要逐类提交任务。
    - 同一统计动作可传 `visual` 取 `similarity`、`scene` 或 `object`（必传 `labelKey`）。先看覆盖和缺失。将返回的 `slice`、`representative_slice` 或 `small_slice` 作为 `dataset_members_list` 的 `slice`，保留原类别与尺寸。按 `visual_matches` 核对图对或框。相似组不能推断事件数，场景和外观描述须看过样本才给出。
    - 查看命中图时，用同版本的 `dataset_members_list` 传入返回的 `slice`、分区和相同的类别与尺寸，按需分页。文件检查（`file_*`）省略类别与尺寸。无该类标注不代表已确认的负样本。
 2. 用 `annotators_search` 和 `annotators_get` 核对策略绑定、任务类型、标签顺序、输出格式、模式和预标注映射。已有匹配批次就接手。继承草稿没有新增或修订成员时，增量模式可能不生成作业。需要重新预标全部图片时，对独立草稿使用全量模式，保留原封版作对照。
