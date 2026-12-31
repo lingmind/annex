@@ -1,0 +1,6 @@
+# 180 provides authentication. Storage is local by default.
+authentication:
+  login:
+    endpoint: https://phoenix.lingmind.cn
+  services:
+    issuer: https://keycloak.lingmind.cn/realms/lingmind

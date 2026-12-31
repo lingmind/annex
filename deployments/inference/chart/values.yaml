@@ -1,0 +1,74 @@
+inferOnly: false
+splitNamespaces: true
+registry: "" # optional mirror host, overrides each registry
+imagePullSecrets: []
+pullPolicy: IfNotPresent
+images:
+  postgres: harbor.lingmind.cn/library/postgres:15-alpine@sha256:54f480be903720a3a7455c80b11bbca96019d1bf05caf47d8c186c6f526281f2
+  redis: harbor.lingmind.cn/library/redis:7-alpine@sha256:d75af8772af3e82d814b275ecd50ee2ec42f680c8b3480f5ed739bcef01fb5e8
+  flux: harbor.lingmind.cn:8443/lingmind/flux:2.2-b1542@sha256:89a1e31853089adb3f66a78e350a8ea6045d1bfb7e49c85d4bc6e351bc9048ea
+  radix: harbor.lingmind.cn/lingmind/radix:2.2-b760@sha256:efd785188fc0c76dc358d2f1ff84a55119c96f006e47854d234b7b98d111c249
+  onyx: harbor.lingmind.cn/lingmind/onyx:2.2-b1586@sha256:450bcd63a9ece92dcc1412a17b82fe0ef624eb541f8ae3f4e1c2021cb9fe211d
+  cortex-infer: harbor.lingmind.cn/lingmind/cortex-infer:2.2-b692@sha256:9b5f8bffd692b4b6e808f43009432b2bdda09183bf78fdbf3c3b4fb21b657df7
+
+# Use the 180 Apex gateway. Supply the target Platform environment ID per site.
+apex:
+  enabled: true
+  apiUrl: https://apex.lingmind.cn
+  environmentId: ""
+
+authentication:
+  login:
+    type: phoenix
+    endpoint: https://phoenix.lingmind.cn
+    hostOrigin: ""
+  users:
+    issuer: "" # inherit services.issuer
+    jwksUri: ""
+    radixAudience: radix-service
+    onyxAudience: onyx-service
+  services:
+    issuer: https://keycloak.lingmind.cn/realms/lingmind
+    tokenEndpoint: ""
+    jwksUri: ""
+    scope: lingmind.service
+    clientId: onyx-service
+    radixAudience: radix-service
+    onyxAudience: onyx-service
+    radixAllowedClients: vertex-service,crux-service,radix-service,cortex-service,onyx-service,phoenix-service
+    onyxAllowedClients: radix-service,cortex-service,onyx-service
+  trustedProvisioning: false
+
+flux:
+  hostPort: 80 # set to 0 for internal access only
+storage:
+  className: ""
+  uploads: 10Gi
+  postgres: 20Gi
+  redis: 5Gi
+cortex:
+  device: cpu
+  runtimeClassName: nvidia
+  modelClaim: ""
+  # Scheduling requests leave room for the other services on a shared node.
+  requests:
+    cpu: "1"
+    memory: 1Gi
+  # Container limits.
+  cpu: "4"
+  memory: 4Gi
+  threads: 4
+  cpuIntraThreads: null # CPU ONNX sessions use threads unless explicitly overridden
+
+# Empty host creates a local service and PVC. Set host to use an external service.
+database:
+  host: ""
+  port: 5432
+  name: inference
+  username: inference
+  ssl: false
+redis:
+  host: ""
+  port: 6379
+worker:
+  concurrency: 1

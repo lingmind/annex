@@ -1,0 +1,10 @@
+# Example: embedded user login; keep shared LingMind service authentication.
+authentication:
+  login:
+    type: embedded
+    hostOrigin: https://portal.example.org
+  users:
+    issuer: https://identity.example.org
+    jwksUri: https://identity.example.org/keys
+    radixAudience: customer-api
+    onyxAudience: customer-api

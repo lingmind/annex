@@ -1,0 +1,184 @@
+{{- $ports := dict "flux" 80 "radix" 1337 "onyx" 8001 "cortex-infer" 8080 "postgres" 5432 "redis" 6379 }}
+{{- $paths := dict "flux" "/health" "radix" "/_health" "onyx" "/health" "cortex-infer" "/v1/capabilities" }}
+{{- $claims := dict "postgres" "postgres" "redis" "redis" "radix" "uploads" "cortex-infer" "models" }}
+{{- $mounts := dict "postgres" "/var/lib/postgresql/data" "redis" "/data" "radix" "/app/public/uploads" "cortex-infer" "/models" }}
+{{- $checksum := include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
+{{- if not (has .Values.cortex.device (list "nvidia" "cpu")) }}{{ fail "cortex.device must be nvidia or cpu" }}{{ end }}
+{{- if not (kindIs "bool" .Values.inferOnly) }}{{ fail "inferOnly must be boolean" }}{{ end }}
+{{- $components := list "radix" "cortex-infer" "onyx" "onyx-worker" "flux" }}
+{{- if not .Values.database.host }}{{ $components = prepend $components "postgres" }}{{ end }}
+{{- if not .Values.redis.host }}{{ $components = prepend $components "redis" }}{{ end }}
+{{- if .Values.inferOnly }}{{ $components = list "cortex-infer" }}{{ end }}
+{{- range $name := $components }}
+{{- $id := ternary $.Release.Name $name $.Values.inferOnly }}
+{{- $component := ternary "onyx" $name (eq $name "onyx-worker") }}
+{{- $ns := include "inference.namespace" (dict "root" $ "name" $component) }}
+{{- $image := required (printf "missing image for %s" $component) (index $.Values.images $component) }}
+{{- with $.Values.registry }}
+{{- $image = printf "%s/%s" . (regexReplaceAll "^[^/]+/" $image "") }}
+{{- end }}
+{{- $port := index $ports $name }}
+{{- $claim := index $claims $name }}
+{{- $infer := eq $name "cortex-infer" }}
+{{- $volume := and $claim (or (not $infer) $.Values.cortex.modelClaim) }}
+{{- if $port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $id }}
+  namespace: {{ $ns | quote }}
+spec:
+  selector:
+    app: {{ $id }}
+  ports:
+    - port: {{ if has $name (list "radix" "cortex-infer") }}80{{ else }}{{ $port }}{{ end }}
+      targetPort: {{ $port }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $id }}
+  namespace: {{ $ns | quote }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ $id }}
+  template:
+    metadata:
+      labels:
+        app: {{ $id }}
+      {{- if has $component (list "flux" "radix" "onyx") }}
+      annotations:
+        checksum/config: {{ $checksum | quote }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if has $name (list "redis" "radix") }}
+      securityContext:
+        fsGroup: {{ ternary 999 1001 (eq $name "redis") }}
+      {{- end }}
+      {{- if and $infer (eq $.Values.cortex.device "nvidia") }}
+      runtimeClassName: {{ $.Values.cortex.runtimeClassName | quote }}
+      {{- end }}
+      {{- if $volume }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ if $infer }}{{ $.Values.cortex.modelClaim }}{{ else }}{{ $.Release.Name }}-{{ $claim }}{{ end }}
+      {{- end }}
+      {{- if eq $component "radix" }}
+      initContainers:
+        {{- include "inference.radixInit" (dict "root" $ "image" $image) | nindent 8 }}
+      {{- else if eq $component "onyx" }}
+      initContainers:
+        {{- include "inference.onyxInit" (dict "root" $ "image" $image) | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ $.Values.pullPolicy }}
+          {{- if $volume }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ index $mounts $name }}
+              readOnly: {{ $infer }}
+          {{- end }}
+          {{- if $port }}
+          ports:
+            - containerPort: {{ $port }}
+              {{- if and (eq $name "flux") $.Values.flux.hostPort }}
+              hostPort: {{ $.Values.flux.hostPort }}
+              {{- end }}
+          readinessProbe:
+            {{- if hasKey $paths $name }}
+            httpGet:
+              path: {{ index $paths $name }}
+              port: {{ $port }}
+            {{- else }}
+            tcpSocket:
+              port: {{ $port }}
+            {{- end }}
+            timeoutSeconds: 5
+          {{- end }}
+          {{- if has $component (list "flux" "radix" "onyx") }}
+          envFrom:
+            - configMapRef:
+                name: {{ $.Release.Name }}-{{ $component }}
+            {{- if ne $component "flux" }}
+            - secretRef:
+                name: {{ $.Release.Name }}-{{ $component }}-credentials
+            - secretRef:
+                name: {{ $.Release.Name }}-redis-credentials
+            {{- end }}
+          {{- end }}
+          {{- if eq $name "radix" }}
+          {{- include "inference.radixStartup" . | nindent 10 }}
+          {{- else if eq $name "onyx-worker" }}
+          command: ["celery"]
+          args: ["-A", "onyx.apps.worker.main", "worker", "--loglevel=info", "-Q", "default,processing", "--concurrency={{ int $.Values.worker.concurrency }}"]
+          {{- else if eq $name "postgres" }}
+          env:
+            - name: POSTGRES_USER
+              value: {{ $.Values.database.username | quote }}
+            - name: POSTGRES_DB
+              value: {{ $.Values.database.name | quote }}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Release.Name }}-{{ ternary "postgres" "radix" $.Values.splitNamespaces }}-credentials
+                  key: DATABASE_PASSWORD
+          {{- else if eq $name "redis" }}
+          envFrom:
+            - secretRef:
+                name: {{ $.Release.Name }}-redis-credentials
+          securityContext:
+            runAsUser: 999
+          command: ["sh", "-ec"]
+          args:
+            - |
+              test -n "$REDIS_PASSWORD"
+              umask 077
+              printf 'requirepass "%s"\n' "$REDIS_PASSWORD" > /tmp/redis.conf
+              exec redis-server /tmp/redis.conf --appendonly yes
+          {{- else if $infer }}
+          {{- if eq $.Values.cortex.device "cpu" }}
+          # The image entrypoint performs NVIDIA-only NUMA pinning.
+          command: ["/usr/local/bin/cortex-infer"]
+          {{- end }}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+          env:
+            - name: CORTEX_INFER_FORWARD_THREADS
+              value: {{ $.Values.cortex.threads | quote }}
+            {{- if eq $.Values.cortex.device "cpu" }}
+            - name: CORTEX_INFER_CPU_INTRA_THREADS
+              value: {{ default $.Values.cortex.threads $.Values.cortex.cpuIntraThreads | quote }}
+            {{- end }}
+          resources:
+            requests:
+              cpu: {{ $.Values.cortex.requests.cpu | quote }}
+              memory: {{ $.Values.cortex.requests.memory | quote }}
+              {{- if eq $.Values.cortex.device "nvidia" }}
+              nvidia.com/gpu: 1
+              {{- end }}
+            limits:
+              cpu: {{ $.Values.cortex.cpu | quote }}
+              memory: {{ $.Values.cortex.memory | quote }}
+              {{- if eq $.Values.cortex.device "nvidia" }}
+              nvidia.com/gpu: 1
+              {{- end }}
+          {{- end }}
+{{- end }}
